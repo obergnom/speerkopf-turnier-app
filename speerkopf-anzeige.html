@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Spearhead Anzeigetafel</title>
+<title>Speerkopf Anzeigetafel</title>
 <style>
 /* ── Designs (same names as in the main app; chosen there) ── */
 :root, body[data-theme="classic"] {
@@ -207,7 +207,7 @@ body[data-mode="timer"] #hdr-timer { display: none !important; }
 <div id="hdr">
   <span style="font-size:1.6rem">⚔️</span>
   <div>
-    <span id="hdr-title">Spearhead</span>
+    <span id="hdr-title">Speerkopf</span>
     <span id="hdr-round"></span>
   </div>
   <div id="hdr-deco"></div>
@@ -313,7 +313,7 @@ function renderDisplay(V) {
   document.body.dataset.theme  = V.theme || 'classic';
   document.body.dataset.advent = deco.kind === 'candles' ? '1' : '0';
   document.getElementById('hdr-deco').innerHTML = deco.kind === 'candles' ? wreath(deco.lit || 0) : roundMarkersHTML(deco.kind, deco.lit || 0, deco.total);
-  document.getElementById('hdr-title').textContent = (V.name || 'Spearhead').toUpperCase();
+  document.getElementById('hdr-title').textContent = (V.name || 'Speerkopf').toUpperCase();
   document.getElementById('hdr-round').textContent = V.phase === 'done' ? '· Endstand' : `· Runde ${V.round}${V.totalRounds ? ' / ' + V.totalRounds : ''}`;
   document.getElementById('main').style.display = 'grid';
   document.getElementById('waiting').style.display = 'none';

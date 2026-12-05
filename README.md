@@ -1,10 +1,10 @@
-# Spearhead Turnier
+# Speerkopf Turnier App
 
 Turnier-Software für **Age of Sigmar – Spearhead**: Paarungen, Ergebnisse, Tabelle, Rundentimer und eine Anzeigetafel für den Beamer.
 Alles steckt in zwei HTML-Dateien, ohne Installation, ohne Server, ohne Anmeldung.
 
-**Direkt im Browser starten:** über die GitHub-Pages-Seite dieses Repositorys (Link rechts unter „About“).
-**Offline nutzen:** `spearhead-turnier.html` und `spearhead-display.html` herunterladen, in denselben Ordner legen und `spearhead-turnier.html` im Browser öffnen.
+**Direkt im Browser starten:** https://obergnom.github.io/speerkopf-turnier-app/
+**Offline nutzen:** `speerkopf-turnier.html` und `speerkopf-anzeige.html` herunterladen, in denselben Ordner legen und `speerkopf-turnier.html` im Browser öffnen.
 
 ## Funktionen
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AoS Spearhead Turnier</title>
+<title>Speerkopf Turnier App</title>
 <style>
 /* ── Designs: every colour is a variable, themes only swap the variables ── */
 :root, body[data-theme="classic"] {
@@ -295,7 +295,7 @@ tr:hover td{background:var(--hover)}
 <body>
 <header>
   <span style="font-size:1.4rem">⚔️</span>
-  <div><h1>Spearhead Turnier</h1><div class="sub">Age of Sigmar · Tournament Organizer</div></div>
+  <div><h1>Speerkopf Turnier App</h1><div class="sub">Age of Sigmar · Spearhead</div></div>
   <div id="advent-deco" class="advent-deco"></div>
   <div id="tname-display"></div>
   <div class="hdr-tools">
@@ -727,8 +727,8 @@ function buildDisplayView() {
 
 function openDisplay() {
   let url;
-  try { url = new URL('spearhead-display.html', location.href).href; }
-  catch(e) { url = 'spearhead-display.html'; }
+  try { url = new URL('speerkopf-anzeige.html', location.href).href; }
+  catch(e) { url = 'speerkopf-anzeige.html'; }
   const w = window.open(url, 'spearhead-display', 'width=1280,height=720');
   if (w) displayWindows.add(w);
   else alert('Das Fenster der Anzeigetafel wurde blockiert. Bitte Pop-ups für diese Seite erlauben und erneut klicken.');
@@ -1818,7 +1818,7 @@ function timerTick() {
   }
   updateTimerUI();
 }
-const baseTitle = typeof document !== 'undefined' && document.title ? document.title : 'Spearhead Turnier';
+const baseTitle = typeof document !== 'undefined' && document.title ? document.title : 'Speerkopf Turnier App';
 function timerCls() {
   const st = timerState(), rem = timerRemaining();
   if (st === 'over') return 'tm-over';
@@ -2735,7 +2735,7 @@ function exportResults() {
   const lines=[], add=(...p)=>lines.push(p.join(''));
 
   add(SEP2);
-  add('  AGE OF SIGMAR – SPEARHEAD TURNIER');
+  add('  SPEERKOPF TURNIER APP · Age of Sigmar Spearhead');
   if (S.name) add('  ',S.name);
   add('  Exportiert am ',dateStr,' um ',timeStr,' Uhr');
   add('  ',S.players.length,' Spieler · ',S.rounds.length,' Runden');
