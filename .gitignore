@@ -3,4 +3,7 @@
 # Turnier-Speicherstände enthalten Spielernamen – nie hochladen
 *.json
 *.txt
+# Ausnahme: Beispielkonfiguration mit erfundenen Namen
+!beispiele/*.json
 .DS_Store
+.claude/

@@ -1,0 +1,30 @@
+{
+  "name": "Beispielturnier (16 Spieler)",
+  "players": [
+    { "name": "Anna",    "army": "Stormcast Eternals",    "spearhead": "Yndrasta's Spearhead",     "team": "Würfelbande" },
+    { "name": "Bastian", "army": "Skaven",                "spearhead": "Gnawfeast Clawpack",       "team": "Würfelbande" },
+    { "name": "Carla",   "army": "Nighthaunt",            "spearhead": "Cursed Shacklehorde",      "team": "Würfelbande", "youth": "U16" },
+    { "name": "David",   "army": "Ogor Mawtribes",        "spearhead": "Warglutt Marauders",       "team": "Würfelbande" },
+    { "name": "Emil",    "army": "Gloomspite Gitz",       "spearhead": "Bad Moon Madmob",          "team": "Pinselpiraten" },
+    { "name": "Frieda",  "army": "Lumineth Realm-Lords",  "spearhead": "Glittering Phalanx",       "team": "Pinselpiraten" },
+    { "name": "Georg",   "army": "Soulblight Gravelords", "spearhead": "Deathrattle Tomb Host",    "team": "Pinselpiraten", "youth": "U18" },
+    { "name": "Hanna",   "army": "Cities of Sigmar",      "spearhead": "Zenestra's Zealots",       "team": "Die Speerträger" },
+    { "name": "Ilias",   "army": "Orruk Warclans",        "spearhead": "Swampskulka Gang",         "team": "Die Speerträger", "youth": "U16" },
+    { "name": "Jule",    "army": "Maggotkin of Nurgle",   "spearhead": "Bleak Host",               "team": "Die Speerträger" },
+    { "name": "Kai",     "army": "Slaves to Darkness",    "spearhead": "Bloodwind Legion" },
+    { "name": "Lena",    "army": "Flesh-eater Courts",    "spearhead": "Carrion Retainers" },
+    { "name": "Moritz",  "army": "Disciples of Tzeentch", "spearhead": "Tzaangor Warflock",        "youth": "U18" },
+    { "name": "Nele",    "army": "Hedonites of Slaanesh", "spearhead": "Blades of the Lurid Dream" },
+    { "name": "Oskar",   "army": "Ossiarch Bonereapers",  "spearhead": "Kavalos Vanguard" },
+    { "name": "Paula",   "army": "Khazalite Holds",       "spearhead": "Magmic Fyrd" }
+  ],
+  "tables": { "fire": 3, "sand": 3, "city": 2 },
+  "priority": [],
+  "boardMode": "multi",
+  "singleSet": "city",
+  "paint": { "places": [null, null, null] },
+  "timer": { "minutes": 90, "warn": 15 },
+  "totalRounds": 4,
+  "avoidTeams": true,
+  "houseName": ""
+}

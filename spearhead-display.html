@@ -372,7 +372,7 @@ function renderDisplay(V) {
     return `<tr class="${pl.dropped ? 'dropped' : ''}">
       <td class="st-rank ${rankCls}">${i < 3 ? medals[i] : pl.rank + '.'}</td>
       ${withPaint ? `<td class="st-paint">${pl.paint ? `<span class="paint" title="Best Painted ${pl.paint}. Platz">🖌️${pl.paint}</span>` : ''}</td>` : ''}
-      <td class="st-name">${esc(pl.name)}${pl.sh ? `<span class="st-sh">${esc(pl.sh)}</span>` : ''}${pl.dropped ? ' <span class="drop">(ausgesch.)</span>' : ''}</td>
+      <td class="st-name">${esc(pl.name)}${pl.lolli ? ' <span title="Bester Jugendspieler">🍭</span>' : ''}${pl.sh ? `<span class="st-sh">${esc(pl.sh)}</span>` : ''}${pl.dropped ? ' <span class="drop">(ausgesch.)</span>' : ''}</td>
       <td class="st-mp">${pl.mp}</td>
       <td class="st-vp">${pl.vp}</td>
       <td class="st-bh">${pl.bh}</td>

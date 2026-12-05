@@ -11,6 +11,7 @@ Alles steckt in zwei HTML-Dateien, ohne Installation, ohne Server, ohne Anmeldun
 - **Schweizer System** mit Vermeidung von Rückspielen; ungerade Spielerzahl → Freilos oder Spiel gegen einen Springer aus der Orga
 - **Wertung:** Match-Punkte (Sieg 3 · Unentschieden 1 · Freilos 3) → Siegpunkte → Buchholz Cut 1 (schwächster Gegner gestrichen)
 - **Tische & Boards:** mehrere Board-Sets (Fire & Jade, Sand & Bone, City of Ash) mit ausgeglichener Verteilung, oder ein Board für alle
+- **Teams & Jugend (optional):** Team/Verein und U16/U18 pro Spieler; Runde 1 lost Spieler desselben Teams möglichst nicht gegeneinander (abschaltbar, ab Runde 2 ohne Einfluss); 🍭 markiert den besten Jugendspieler, am Ende gibt es eine eigene U16/U18-Wertung
 - **Rundenzahl** vorab festlegen, Ergebnisse jederzeit korrigieren, Spieler entfernen/wieder aufnehmen, manuelle Paarungen
 - **Rundentimer** mit Erinnerung (z. B. 15 min vor Schluss) und Endsignal, mehrere Signaltöne zur Auswahl
 - **Anzeigetafel** für Beamer/zweiten Bildschirm: Paarungen, Tabelle, große Uhr – aktualisiert sich live
@@ -19,6 +20,10 @@ Alles steckt in zwei HTML-Dateien, ohne Installation, ohne Server, ohne Anmeldun
 - **Speichern & Laden:** Konfiguration und Zwischenstand als Datei; der laufende Stand wird zusätzlich automatisch im Browser gesichert
 - **Export** der Ergebnisse als Text
 - **Testfunktion:** Zufallsergebnisse auf Knopfdruck zum Ausprobieren
+
+## Ausprobieren
+
+In [`beispiele/`](beispiele/) liegt eine Beispielkonfiguration mit 16 erfundenen Spielern (mit Teams und U16/U18). Datei herunterladen, in der App über „📂 Laden“ öffnen, Turnier starten – und mit „🧪 Test: Zufallsergebnisse“ ein paar Runden durchspielen.
 
 ## Datenschutz
 

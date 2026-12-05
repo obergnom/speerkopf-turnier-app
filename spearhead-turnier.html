@@ -256,10 +256,19 @@ tr:hover td{background:var(--hover)}
 .player-row .psh{flex:1 1 36%;min-width:0;font-size:.85rem;padding:.45rem .5rem}
 .player-row .psh-army{flex-basis:34%}
 .player-row .pname{flex:1 1 26%;min-width:0;padding:.45rem .5rem}
+.player-row .pteam{flex-basis:22%}
+.player-row .pyouth{flex:0 0 auto;width:auto;font-size:.85rem;padding:.45rem .3rem}
+/* Team, youth (U16/U18), best young player */
+.team-tag{margin-left:.45rem;color:var(--muted);font-size:.74rem;font-weight:600;white-space:nowrap}
+.b-youth{background:var(--sub-bg);color:var(--sub-text);border:1px solid var(--sub-border);font-size:.66rem;padding:.05rem .35rem;margin-left:.4rem;vertical-align:middle}
+.lolli{margin-left:.35rem;cursor:help}
+.team-flag{display:inline-block;margin-left:.4rem;font-size:.72rem;font-weight:700;color:var(--warn-text);background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:8px;padding:.05rem .4rem;white-space:nowrap}
+.team-opt{display:flex;gap:.5rem;align-items:flex-start;margin-top:.9rem;font-size:.88rem}
+.team-opt input{width:auto;margin-top:.2rem}
 /* Setup: board settings on top, player list full width (room for spearhead + faction) */
 .setup-grid{grid-template-columns:1fr}
 .setup-grid>.card:first-child{order:2}
-#player-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));column-gap:1.5rem}
+#player-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(640px,1fr));column-gap:1.5rem}
 @media(max-width:640px){#player-list{grid-template-columns:1fr}}
 
 /* ── Rundentimer ── */
@@ -404,7 +413,7 @@ function freshState() {
     phase:'setup', name:'', players:[], tables:[], rounds:[], round:0,
     tab:'pairings', priority:[], substitutes:[], manualMode:false, manualSel:null,
     manualBackup:null, editRound:null, boardMode:'multi', singleSet:'city',
-    paint: freshPaint(), timer: freshTimer(), totalRounds: 4,
+    paint: freshPaint(), timer: freshTimer(), totalRounds: 4, avoidTeams: true,
   };
 }
 function deepCopy(o) { return JSON.parse(JSON.stringify(o)); }
@@ -568,6 +577,22 @@ function getPlayer(id) {
 function shOf(p)    { return p ? String(p.spearhead || p.army || '').trim() : ''; }
 function shTitle(p) { return p ? [p.army, p.spearhead].map(x => String(x || '').trim()).filter(Boolean).join(' – ') : ''; }
 function shTag(p, cls='sh-tag') { const t = shOf(p); return t ? `<span class="${cls}" title="${esc(shTitle(p))}">${esc(t)}</span>` : ''; }
+// Team (optional) and youth category (U16 / U18, optional)
+function teamOf(p)  { return p ? String(p.team || '').trim() : ''; }
+function youthOf(p) { return p && (p.youth === 'U16' || p.youth === 'U18') ? p.youth : ''; }
+function sameTeamP(a, b) { const t = teamOf(a).toLowerCase(); return !!t && t === teamOf(b).toLowerCase(); }
+function teamTag(p) { const t = teamOf(p); return t ? `<span class="team-tag" title="Team">⚑ ${esc(t)}</span>` : ''; }
+function youthBadge(p) { const y = youthOf(p); return y ? `<span class="badge b-youth" title="Jugendspieler ${y}">${y}</span>` : ''; }
+// Best young player (U16 or U18) = highest placed one; shown once the first result is in
+function hasResults() { return S.rounds.some(r => r.pairings.some(m => m.p2 !== null && matchResult(m) !== null)); }
+function bestYouthId() {
+  if (S.phase === 'setup' || !hasResults()) return null;
+  const sorted = sortedPlayers();
+  const p = sorted.find(x => youthOf(x) && isActive(x)) || sorted.find(x => youthOf(x));
+  return p ? p.id : null;
+}
+const LOLLI = '<span class="lolli" title="Bester Jugendspieler (U16/U18)">🍭</span>';
+function setAvoidTeams(v) { S.avoidTeams = !!v; saveToStorage(); }
 function getSet(id)    { return SETS.find(s => s.id===id); }
 function sortForDisplay(pairings) {
   return [...pairings].sort((a,b) =>
@@ -678,9 +703,11 @@ function buildDisplayView() {
   const rank = {}; sorted.forEach((p,i) => rank[p.id] = i+1);
   const places = S.phase === 'done' ? paintPlaces() : {};   // Best Painted only after the end
   view.paintAny = Object.keys(places).length > 0;
+  const lolliId = bestYouthId();
   view.standings = sorted.map((p,i) => ({
     rank: i+1, name: p.name, mp: pts(p.id), vp: totalVP(p.id), bh: buchholz(p.id),
     dropped: !isActive(p), paint: places[p.id] || null, sh: shOf(p),
+    youth: youthOf(p) || null, lolli: p.id === lolliId,
   }));
   const round = S.rounds[S.round-1];
   if (round) view.pairings = sortForDisplay(round.pairings).map(m => {
@@ -737,6 +764,10 @@ function renderSetup() {
         <input type="text" class="pname" data-i="${i}" value="${esc(p.name)}" placeholder="Name">
         <input type="text" class="psh" data-i="${i}" data-f="spearhead" value="${esc(p.spearhead||'')}" placeholder="Spearhead" title="Spearhead (z. B. Cursed Shacklehorde)">
         <input type="text" class="psh psh-army" data-i="${i}" data-f="army" value="${esc(p.army||'')}" placeholder="Fraktion" title="Fraktion (z. B. Nighthaunt)">
+        <input type="text" class="psh pteam" data-i="${i}" data-f="team" value="${esc(p.team||'')}" placeholder="Team" title="Team / Verein (optional)">
+        <select class="pyouth" data-i="${i}" title="Jugendspieler (optional)">
+          <option value="" ${!youthOf(p)?'selected':''}>—</option><option value="U16" ${p.youth==='U16'?'selected':''}>U16</option><option value="U18" ${p.youth==='U18'?'selected':''}>U18</option>
+        </select>
         <button class="btn btn-ghost btn-sm" onclick="rmPlayer(${i})" style="min-width:28px;padding:.25rem .5rem">×</button>
       </div>`).join('')}
     </div>
@@ -744,6 +775,9 @@ function renderSetup() {
       <button class="btn btn-ghost" onclick="addPlayer()" ${S.players.length>=MAX_PLAYERS?'disabled':''}>+ Spieler</button>
       <span class="text-muted" style="margin-left:auto">${S.players.length}/${MAX_PLAYERS}</span>
     </div>
+    <label class="team-opt"><input type="checkbox" ${S.avoidTeams!==false?'checked':''} onchange="setAvoidTeams(this.checked)">
+      <span>Runde 1: Spieler aus demselben Team möglichst nicht gegeneinander auslosen
+      <span class="text-muted" style="display:block;font-size:.78rem">Team und U16/U18 sind optional. Ab Runde 2 spielt das Team keine Rolle mehr. 🍭 markiert in der Tabelle den besten Jugendspieler.</span></span></label>
   </div>
   <div class="card">
     <h2>Tische &amp; Boards</h2>
@@ -1035,6 +1069,7 @@ function renderMatchRow(m, rankOf={}) {
       <strong class="pn1" style="${p1col}">${esc(p1?.name||'?')}</strong>${rankTag(m.p1)}
       <span class="text-muted mp1"> (${pts(m.p1)}MP)</span>
       ${m.isRematch?'<span class="rematch-flag" title="Wiederholungspaarung">⟳</span>':''}
+      ${S.round===1 && !isHouse(m) && sameTeamP(p1, p2) ? `<span class="team-flag" title="Beide Spieler sind im selben Team (${esc(teamOf(p1))})">⚑ gleiches Team</span>` : ''}
       ${sub1 ? `<span class="sub-badge" title="Springer">S: ${esc(sub1.subName)}</span>` : ''}
       <button class="btn-sub" onclick="editSub(${S.round},${m.p1})" title="Springer eintragen/ändern/entfernen">${sub1?'✎':'+ S'}</button>
       ${shTag(p1,'sh-line')}
@@ -1274,6 +1309,7 @@ function reactivatePlayer(pid) {
 // ── STANDINGS ─────────────────────────────────────────────────────────────────
 function renderStandings() {
   const sorted = sortedPlayers();
+  const lolli = bestYouthId();
   const canEdit = S.phase === 'active' && !S.manualMode;
   const sb = singleBoard();
   const cols = sb ? 'grid-template-columns:36px 1fr 60px 60px 60px 70px 40px'
@@ -1302,7 +1338,7 @@ function renderStandings() {
       if (canEdit && isDropped)  btn = `<button class="btn-sub" onclick="reactivatePlayer(${pl.id})" title="Spieler wieder ins Turnier aufnehmen">↺</button>`;
       return `<div class="stand-row${isDropped?' dropped':''}" style="${cols}">
         <span class="${rankCls} bold">${i+1}</span>
-        <span>${esc(pl.name)}${shTag(pl)}${isDropped?'<span class="badge b-dropped">ausgeschieden</span>':''}${hasSubs?'<span class="sub-badge" title="Hat Springer-Einsatz/-Einsätze">S</span>':''}</span>
+        <span>${esc(pl.name)}${pl.id===lolli?LOLLI:''}${youthBadge(pl)}${shTag(pl)}${teamTag(pl)}${isDropped?'<span class="badge b-dropped">ausgeschieden</span>':''}${hasSubs?'<span class="sub-badge" title="Hat Springer-Einsatz/-Einsätze">S</span>':''}</span>
         <span class="text-right bold">${p}</span>
         <span class="text-right" style="color:var(--gold2)">${vp}</span>
         <span class="text-right text-muted" title="${buchholzTitle(pl.id)}" style="cursor:help">${b}</span>
@@ -1409,6 +1445,7 @@ function toggleEditRound(num) { S.editRound = S.editRound === num ? null : num; 
 // ── DONE ──────────────────────────────────────────────────────────────────────
 function renderDone() {
   const sorted = sortedPlayers();
+  const lolli = bestYouthId();
   const sb = singleBoard();
   const cols = sb ? 'grid-template-columns:36px 1fr 60px 60px 60px 70px' : '';
   const medals = ['🥇','🥈','🥉'];
@@ -1438,7 +1475,7 @@ function renderDone() {
     const bg = i<3 ? `background:rgba(${i===0?'255,215,0':i===1?'192,192,192':'205,127,50'},.04)` : '';
     return `<div class="stand-row${isActive(pl)?'':' dropped'}" style="${bg};${cols}">
       <span class="${rankCls} bold">${i<3?medals[i]:i+1}</span>
-      <span class="bold">${paintMark(pl.id)}${esc(pl.name)}${shTag(pl)}${isActive(pl)?'':'<span class="badge b-dropped">ausgeschieden</span>'}</span>
+      <span class="bold">${paintMark(pl.id)}${esc(pl.name)}${pl.id===lolli?LOLLI:''}${youthBadge(pl)}${shTag(pl)}${teamTag(pl)}${isActive(pl)?'':'<span class="badge b-dropped">ausgeschieden</span>'}</span>
       <span class="text-right bold">${p}</span>
       <span class="text-right" style="color:var(--gold2)">${vp}</span>
       <span class="text-right text-muted" title="${buchholzTitle(pl.id)}" style="cursor:help">${b}</span>
@@ -1449,6 +1486,7 @@ function renderDone() {
   </div></div>
 </div>
 ${paintWinnersHTML()}
+${youthHTML()}
 <div style="text-align:center;margin:1rem 0 1.25rem;display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
   <button class="btn btn-gold" onclick="exportResults()">📄 Ergebnisse exportieren</button>
   <button class="btn btn-ghost" onclick="saveSnapshot()">💾 Protokoll speichern</button>
@@ -1456,6 +1494,24 @@ ${paintWinnersHTML()}
   <button class="btn btn-ghost" onclick="confirmNewTournament()">Neues Turnier</button>
 </div>
 ${renderPaint()}`;
+}
+// Youth ranking (U16 / U18) with overall place, like the separate lists in T3
+function youthLists() {
+  const sorted = sortedPlayers();
+  return ['U16', 'U18'].map(cat => ({ cat, rows: sorted.map((p, i) => ({ p, place: i + 1 })).filter(x => youthOf(x.p) === cat) }))
+    .filter(l => l.rows.length);
+}
+function youthHTML() {
+  const lists = youthLists();
+  if (!lists.length) return '';
+  const lolli = bestYouthId();
+  return `<div class="card"><h2>🍭 Jugendwertung</h2><div class="grid2">${lists.map(l => `<div>
+    <div class="bold text-gold" style="margin-bottom:.4rem">${l.cat}</div>
+    ${l.rows.map((x, k) => `<div class="flex gap1 items-center" style="padding:.25rem 0;border-bottom:1px solid var(--line)">
+      <span class="bold" style="min-width:1.6rem">${k + 1}.</span>
+      <span style="flex:1">${esc(x.p.name)}${x.p.id === lolli ? LOLLI : ''}${shTag(x.p)}</span>
+      <span class="text-muted" style="font-size:.82rem">${pts(x.p.id)} MP · ${totalVP(x.p.id)} VP · Gesamtplatz ${x.place}</span>
+    </div>`).join('')}</div>`).join('')}</div></div>`;
 }
 function paintWinnersHTML() {
   const pl = paintPlaces();
@@ -1904,13 +1960,24 @@ function toPairings(matched, byePlayer) {
   return ps;
 }
 
-// Round 1: completely random.
+// Round 1: random. Optionally avoids games within the same team (as far as possible).
+const COST_SAME_TEAM = 1000;
 function makeRandomPairings() {
   const players = shuffled(activePlayers());
   const bye  = players.length % 2 ? pickByePlayer(players, true) : null;   // round 1: random
   const rest = players.filter(p => p !== bye);
-  const matched = [];
-  for (let i = 0; i + 1 < rest.length; i += 2) matched.push([rest[i].id, rest[i+1].id]);
+  let matched = [];
+  if (S.avoidTeams !== false && rest.some(p => teamOf(p))) {
+    const n = rest.length, cost = [];
+    for (let i = 0; i < n; i++) cost.push(new Array(n).fill(0));
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const c = (sameTeamP(rest[i], rest[j]) ? COST_SAME_TEAM : 0) + Math.floor(Math.random() * 10);
+      cost[i][j] = c; cost[j][i] = c;
+    }
+    matched = minCostPerfectMatching(cost).map(([i, j]) => [rest[i].id, rest[j].id]);
+  } else {
+    for (let i = 0; i + 1 < rest.length; i += 2) matched.push([rest[i].id, rest[i+1].id]);
+  }
   return toPairings(matched, bye);
 }
 
@@ -2432,6 +2499,10 @@ function attachListeners() {
     const i = Number(inp.dataset.i), f = inp.dataset.f;
     inp.addEventListener('input', ()=>{ if (S.players[i]) { S.players[i][f] = inp.value; saveToStorage(); } });
   });
+  document.querySelectorAll('.pyouth').forEach(sel=>{
+    const i = Number(sel.dataset.i);
+    sel.addEventListener('change', ()=>{ if (S.players[i]) { if (sel.value) S.players[i].youth = sel.value; else delete S.players[i].youth; saveToStorage(); } });
+  });
   const tn = document.getElementById('inp-tname');
   if (tn && tn.addEventListener) tn.addEventListener('input', ()=>{
     S.name = tn.value;
@@ -2478,6 +2549,8 @@ function playerToFile(p) {
   const o = { name: (p.name||'').trim() };
   if ((p.army||'').trim()) o.army = p.army.trim();
   if ((p.spearhead||'').trim()) o.spearhead = p.spearhead.trim();
+  if (teamOf(p)) o.team = teamOf(p);
+  if (youthOf(p)) o.youth = youthOf(p);
   return Object.keys(o).length === 1 ? o.name : o;
 }
 function saveConfig() {
@@ -2491,6 +2564,7 @@ function saveConfig() {
     paint: paintFileData(),
     timer: timerFileData(),
     totalRounds: S.totalRounds,
+    avoidTeams: S.avoidTeams !== false,
     houseName: S.houseName || '',
   }, `${safeName()}_Konfiguration.json`);
 }
@@ -2510,6 +2584,7 @@ function buildProtocol(roundNum) {
     paint: paintFileData(),
     timer: timerFileData(),
     totalRounds: S.totalRounds,
+    avoidTeams: S.avoidTeams !== false,
     substitutes: (S.substitutes||[])
       .filter(s => s.roundNum<=roundNum)
       .map(s => ({ round: s.roundNum, player: getPlayer(s.playerId)?.name||'?', sub: s.subName })),
@@ -2543,8 +2618,9 @@ function parseTournamentData(data) {
 
   if (Array.isArray(data.players)) {
     const entries = data.players.map(n => (n && typeof n === 'object')
-      ? { name: String(n.name ?? '').trim(), army: String(n.army ?? '').trim(), spearhead: String(n.spearhead ?? '').trim() }
-      : { name: String(n ?? '').trim(), army: '', spearhead: '' }).filter(e => e.name);
+      ? { name: String(n.name ?? '').trim(), army: String(n.army ?? '').trim(), spearhead: String(n.spearhead ?? '').trim(),
+          team: String(n.team ?? '').trim(), youth: String(n.youth ?? '').trim().toUpperCase() }
+      : { name: String(n ?? '').trim(), army: '', spearhead: '', team: '', youth: '' }).filter(e => e.name);
     const names = entries.map(e => e.name);
     if (names.length > MAX_PLAYERS) throw new Error(`Mehr als ${MAX_PLAYERS} Spieler in der Datei.`);
     const seen = new Set();
@@ -2554,6 +2630,8 @@ function parseTournamentData(data) {
       const p = {id:i+1, name:e.name, active: !dropped.has(e.name)};
       if (e.army) p.army = e.army.slice(0, 60);
       if (e.spearhead) p.spearhead = e.spearhead.slice(0, 60);
+      if (e.team) p.team = e.team.slice(0, 40);
+      if (e.youth === 'U16' || e.youth === 'U18') p.youth = e.youth;
       return p;
     });
   }
@@ -2574,6 +2652,7 @@ function parseTournamentData(data) {
   N.paint = paintFromFile(data.paint, nameToId);
   N.timer = timerFromFile(data.timer);
   { const n = Math.round(Number(data.totalRounds)); N.totalRounds = n >= 1 && n <= 20 ? n : 4; }
+  N.avoidTeams = data.avoidTeams !== false;
   const idOf = (name, where) => {
     const id = nameToId[String(name).trim()];
     if (id === undefined) throw new Error(`Unbekannter Spieler „${name}“ (${where}).`);
@@ -2653,13 +2732,14 @@ function exportResults() {
   const sb = singleBoard();
   add('  Wertung: 1. Match-Punkte  2. Siegpunkte  3. Buchholz Cut 1 (schwächster Gegner gestrichen)');
   add('  Freilos: 3 MP + Durchschnitt der Siegpunkte aus den eigenen Spielen (abgerundet)');
+  const lolliId = bestYouthId();
   add('  ',pad('#',4),pad('Spieler',24),pad('Spearhead',26),pad('MP',6),pad('VP',8),pad('Buchh.',10),pad('S/U/N',8),sb?'':'Fire/Sand/City');
   add('  '+ln('-',70));
   sortedPlayers().forEach((pl,i)=>{
     const p=pts(pl.id),vp=totalVP(pl.id),b=buchholz(pl.id),sc=setCounts(pl.id);
     const {w,d,l}=wdl(pl.id);
     const subs=(S.substitutes||[]).filter(s=>s.playerId===pl.id);
-    const note=(subs.length?` [S:R${subs.map(s=>s.roundNum).join(',')}]`:'')+(isActive(pl)?'':' [ausgesch.]');
+    const note=(youthOf(pl)?` [${youthOf(pl)}]`:'')+(pl.id===lolliId?' 🍭':'')+(subs.length?` [S:R${subs.map(s=>s.roundNum).join(',')}]`:'')+(isActive(pl)?'':' [ausgesch.]');
     add('  ',pad(`${i+1}.`,4),pad(pl.name+note,24),pad(shOf(pl).slice(0,25),26),pad(p+'MP',6),pad(vp+'VP',8),pad(b,10),pad(`${w}/${d}/${l}`,8),sb?'':`${sc.fire}/${sc.sand}/${sc.city}`);
   });
 
@@ -2668,6 +2748,22 @@ function exportResults() {
     add(''); add('  BEST PAINTED'); add('  '+ln('-',70));
     Object.keys(places).map(Number).sort((a,b)=>places[a]-places[b])
       .forEach(id => add('  ', pad(places[id]+'.', 4), getPlayer(id).name, shOf(getPlayer(id)) ? ' – '+shOf(getPlayer(id)) : ''));
+  }
+
+  const yl = youthLists();
+  if (yl.length) {
+    add(''); add('  JUGENDWERTUNG'); add('  '+ln('-',70));
+    if (lolliId) add('  🍭 Bester Jugendspieler: ', getPlayer(lolliId).name);
+    yl.forEach(l => {
+      add('  ', l.cat);
+      l.rows.forEach((x, k) => add('    ', pad(`${k+1}.`,4), pad(x.p.name,24), pad(pts(x.p.id)+'MP',6), pad(totalVP(x.p.id)+'VP',8), 'Gesamtplatz ', x.place));
+    });
+  }
+  if (S.players.some(p => teamOf(p))) {
+    add(''); add('  TEAMS'); add('  '+ln('-',70));
+    const teams = {};
+    sortedPlayers().forEach((p, i) => { const t = teamOf(p); if (t) (teams[t] = teams[t] || []).push(`${p.name} (${i+1}.)`); });
+    Object.keys(teams).sort((a, b) => a.localeCompare(b, 'de')).forEach(t => add('  ', pad(t, 24), teams[t].join(', ')));
   }
 
   const dropped = S.players.filter(p=>!isActive(p));
@@ -2735,7 +2831,7 @@ Object.assign(window,{
   timerStart, timerPause, timerReset, timerAdjust, setTimerMinutes, setTimerWarn, setTimerPref,
   toggleTimerSettings, testWarn, testEnd, unlockAudio,
   setBoardMode, setSingleSet, setTheme,
-  setPaintPlace, clearPaint, setTotalRounds, editTotalRounds, fillRandomResults,
+  setPaintPlace, clearPaint, setTotalRounds, editTotalRounds, fillRandomResults, setAvoidTeams,
 });
 
 // Warn if the same tournament is edited in two tabs at once
