@@ -636,7 +636,8 @@ function bannersHTML() {
     Bitte nur in EINEM Fenster bearbeiten. Diese Seite neu laden (F5), um den aktuellen Stand zu übernehmen.</div>`;
   if (restoredNotice) h += `<div class="notice ok flex items-center justify-between gap1 flex-wrap">
     <span>✔ Gespeicherter Turnierstand vom ${esc(restoredNotice)} wurde automatisch wiederhergestellt.</span>
-    <button class="btn btn-ghost btn-sm" onclick="dismissRestore()">OK</button></div>`;
+    <span class="flex gap1"><button class="btn btn-ghost btn-sm" onclick="dismissRestore()">OK, weitermachen</button>
+    <button class="btn btn-ghost btn-sm" onclick="${S.phase === 'setup' ? 'confirmNewConfig()' : 'confirmNewTournament()'}">🗒 Neu beginnen</button></span></div>`;
   if (flashMsg) { h += `<div class="notice ${flashMsg.kind}">${esc(flashMsg.text)}</div>`; flashMsg = null; }
   return h;
 }
@@ -749,6 +750,7 @@ function renderSetup() {
         <input type="file" accept=".json" style="display:none" onchange="loadFile(this)">
       </label>
       <button class="btn btn-ghost btn-sm" onclick="saveConfig()">💾 Speichern</button>
+      <button class="btn btn-ghost btn-sm" onclick="confirmNewConfig()" title="Alles leeren und mit einer neuen, leeren Konfiguration beginnen">🗒 Neue Konfiguration</button>
     </div>
   </div>
   <label class="text-muted">Turniername (optional)</label>
@@ -1076,11 +1078,11 @@ function renderMatchRow(m, rankOf={}) {
     </td>
     <td>
       <div class="vp-wrap">
-        <input type="number" min="0" max="999" inputmode="numeric" class="vp-input ${vp1cls}"
+        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" class="vp-input ${vp1cls}"
                data-mid="${m.id}" data-side="vp1"
                value="${m.vp1!==null?m.vp1:''}" placeholder="—">
         <span class="vp-sep">:</span>
-        <input type="number" min="0" max="999" inputmode="numeric" class="vp-input ${vp2cls}"
+        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" class="vp-input ${vp2cls}"
                data-mid="${m.id}" data-side="vp2"
                value="${m.vp2!==null?m.vp2:''}" placeholder="—">
       </div>
@@ -1414,9 +1416,9 @@ function renderHistory() {
             <td colspan="2" class="text-muted" style="text-align:center">Freilos (+${PTS.bye} MP, +${byeVP(m.p1)} VP)</td></tr>`;
           const score = editing
             ? `<div class="vp-wrap">
-                 <input type="number" min="0" max="999" inputmode="numeric" class="vp-input" data-round="${round.num}" data-mid="${m.id}" data-side="vp1" value="${m.vp1??''}">
+                 <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" class="vp-input" data-round="${round.num}" data-mid="${m.id}" data-side="vp1" value="${m.vp1??''}">
                  <span class="vp-sep">:</span>
-                 <input type="number" min="0" max="999" inputmode="numeric" class="vp-input" data-round="${round.num}" data-mid="${m.id}" data-side="vp2" value="${m.vp2??''}">
+                 <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" class="vp-input" data-round="${round.num}" data-mid="${m.id}" data-side="vp2" value="${m.vp2??''}">
                </div>`
             : ((m.vp1!==null&&m.vp2!==null) ? `${m.vp1} : ${m.vp2}` : '—');
           const p1col = res==='p1'?'color:var(--green)':res==='p2'?'color:var(--muted)':'';
@@ -2435,6 +2437,16 @@ function confirmNewTournament() {
   if (!confirm('Neues Turnier anlegen?\n\nDer aktuelle Turnierstand wird verworfen. Tipp: vorher „Zwischenstand speichern“, falls du ihn noch brauchst.')) return;
   newTournament();
 }
+// Setup page: start over with an empty configuration (e.g. after loading the example)
+function setupIsEmpty() { return !S.name && !S.players.some(p => (p.name || '').trim()) && !S.tables.length; }
+function confirmNewConfig() {
+  if (!setupIsEmpty() && !confirm('Neue, leere Konfiguration anlegen?\n\nSpieler, Tische und Einstellungen werden geleert. Tipp: vorher „💾 Speichern“, falls du die aktuelle Konfiguration noch brauchst.')) return;
+  timerClear();
+  S = freshState();
+  restoredNotice = null;
+  flash('Neue, leere Konfiguration angelegt.', 'ok');
+  render();
+}
 function newTournament() {
   const keep = timerFileData();
   timerClear();
@@ -2450,7 +2462,10 @@ function parseVP(v) {
   if (isNaN(n)) return null;
   return Math.min(999, Math.max(0, n));
 }
+// only digits, at most 3
+function cleanVPField(el) { const v = el.value.replace(/\D/g, '').slice(0, 3); if (v !== el.value) el.value = v; }
 function handleVPInput(el) {
+  cleanVPField(el);
   const round = S.rounds[S.round - 1];
   const m = round?.pairings.find(x => x.id === el.dataset.mid);
   if (!m) return;
@@ -2463,6 +2478,7 @@ function handleVPInput(el) {
 }
 // Past rounds: results may be corrected, but never emptied.
 function handleHistoryVP(el) {
+  cleanVPField(el);
   const round = S.rounds.find(r => r.num === Number(el.dataset.round));
   const m = round?.pairings.find(x => x.id === el.dataset.mid);
   if (!m) return;
@@ -2512,8 +2528,6 @@ function attachListeners() {
   const vps = [...document.querySelectorAll('.vp-input')];
   vps.forEach((inp, idx)=>{
     inp.addEventListener('input', ()=> inp.dataset.round ? handleHistoryVP(inp) : handleVPInput(inp));
-    // Mouse wheel must never silently change a result
-    inp.addEventListener('wheel', e=>{ if (document.activeElement === inp) e.preventDefault(); }, {passive:false});
     // Enter jumps to the next result field
     inp.addEventListener('keydown', e=>{
       if (e.key !== 'Enter') return;
@@ -2831,7 +2845,7 @@ Object.assign(window,{
   timerStart, timerPause, timerReset, timerAdjust, setTimerMinutes, setTimerWarn, setTimerPref,
   toggleTimerSettings, testWarn, testEnd, unlockAudio,
   setBoardMode, setSingleSet, setTheme,
-  setPaintPlace, clearPaint, setTotalRounds, editTotalRounds, fillRandomResults, setAvoidTeams,
+  setPaintPlace, clearPaint, setTotalRounds, editTotalRounds, fillRandomResults, setAvoidTeams, confirmNewConfig,
 });
 
 // Warn if the same tournament is edited in two tabs at once
