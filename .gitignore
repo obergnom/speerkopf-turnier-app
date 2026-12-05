@@ -1,0 +1,6 @@
+# Sicherungskopien
+*.backup-*.html
+# Turnier-Speicherstände enthalten Spielernamen – nie hochladen
+*.json
+*.txt
+.DS_Store

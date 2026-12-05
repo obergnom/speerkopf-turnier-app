@@ -1,0 +1,2754 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AoS Spearhead Turnier</title>
+<style>
+/* ── Designs: every colour is a variable, themes only swap the variables ── */
+:root, body[data-theme="classic"] {
+  --bg:#0f0e17; --card:#1e1d2c; --card2:#272640; --border:#3c3a58;
+  --accent:#c0392b; --accent-hover:#a93226; --gold:#d4aa50; --gold2:#f5d878;
+  --text:#eceaf4; --muted:#a09ebf; --green:#2ecc71; --orange:#f39c12; --blue:#3498db;
+  --input-bg:#0c0b14; --line:#232238; --hover:rgba(255,255,255,.03); --ghost:rgba(255,255,255,.06);
+  --header-bg:linear-gradient(135deg,#0a0914,#181630,#0a0914);
+  --notice-bg:#181630; --notice-border:#2e2c50; --notice-text:#aaccff;
+  --warn-bg:#2e1c00; --warn-border:#6a4200; --warn-text:#ffd890;
+  --ok-bg:#0f2a1a; --ok-border:#1f5a35; --ok-text:#a8f0c0;
+  --error:#ff6b6b; --on-gold:#0d0c18; --loss-border:#484560;
+  --rank1:#ffd700; --rank2:#d0d0d0; --rank3:#e0944a;
+  --drop-bg:#2a1010; --drop-text:#e08080; --drop-border:#5a2a2a;
+  --sub-bg:rgba(52,152,219,.22); --sub-border:rgba(52,152,219,.5); --sub-text:#aad4ff;
+}
+body[data-theme="eisen"] {            /* Eisen & Glut */
+  --bg:#121212; --card:#1d1c1b; --card2:#262422; --border:#403b36;
+  --accent:#c2410c; --accent-hover:#9a3412; --gold:#f08a24; --gold2:#ffb766;
+  --text:#f1ece6; --muted:#aea59b; --green:#5fd38a; --orange:#ffa94d; --blue:#6aa9e9;
+  --input-bg:#0c0c0b; --line:#2a2725; --hover:rgba(255,255,255,.03); --ghost:rgba(255,255,255,.06);
+  --header-bg:linear-gradient(135deg,#0d0d0d,#2b1d14 50%,#0d0d0d);
+  --notice-bg:#1f1a16; --notice-border:#3e3229; --notice-text:#f3d7bf;
+  --warn-bg:#33200b; --warn-border:#7a4a14; --warn-text:#ffd9a3;
+  --ok-bg:#10281a; --ok-border:#245c3a; --ok-text:#b0efc4;
+  --error:#ff7a6b; --on-gold:#1a0f05; --loss-border:#4a4540;
+  --rank1:#ffd700; --rank2:#d6d3cf; --rank3:#e8935a;
+  --drop-bg:#2c1311; --drop-text:#ec8b80; --drop-border:#5e2a25;
+  --sub-bg:rgba(106,169,233,.2); --sub-border:rgba(106,169,233,.5); --sub-text:#c2dcf7;
+}
+body[data-theme="himmel"] {           /* Himmelsblau & Gold */
+  --bg:#0a1324; --card:#111e36; --card2:#182846; --border:#2c4370;
+  --accent:#2563eb; --accent-hover:#1d4fc4; --gold:#e6c25a; --gold2:#f7dd8f;
+  --text:#eef3fb; --muted:#a3b4d1; --green:#5ee39a; --orange:#ffb454; --blue:#7fb6ff;
+  --input-bg:#060d1a; --line:#1a2a48; --hover:rgba(255,255,255,.03); --ghost:rgba(255,255,255,.06);
+  --header-bg:linear-gradient(135deg,#071022,#173061 50%,#071022);
+  --notice-bg:#0f2042; --notice-border:#29457a; --notice-text:#cfe0ff;
+  --warn-bg:#2f2209; --warn-border:#76561b; --warn-text:#ffe2a6;
+  --ok-bg:#0e2a20; --ok-border:#25634a; --ok-text:#b2f0cf;
+  --error:#ff8080; --on-gold:#0a1324; --loss-border:#34476a;
+  --rank1:#ffd700; --rank2:#dfe6f2; --rank3:#eea35e;
+  --drop-bg:#2b1320; --drop-text:#f39aa8; --drop-border:#68304a;
+  --sub-bg:rgba(127,182,255,.18); --sub-border:rgba(127,182,255,.5); --sub-text:#cfe3ff;
+}
+body[data-theme="moor"] {             /* Moor & Bronze */
+  --bg:#11140d; --card:#1b2015; --card2:#242a1c; --border:#3d4630;
+  --accent:#8a5a2b; --accent-hover:#704822; --gold:#cd9b52; --gold2:#e9c48a;
+  --text:#eef0e6; --muted:#a9b096; --green:#8fd67a; --orange:#f0a44b; --blue:#7ab0d6;
+  --input-bg:#0b0d08; --line:#262c1e; --hover:rgba(255,255,255,.03); --ghost:rgba(255,255,255,.06);
+  --header-bg:linear-gradient(135deg,#0c0f09,#2a3220 50%,#0c0f09);
+  --notice-bg:#1c2216; --notice-border:#3a4530; --notice-text:#dfe8cf;
+  --warn-bg:#31230c; --warn-border:#75561e; --warn-text:#fde1a6;
+  --ok-bg:#14281a; --ok-border:#2f5f3a; --ok-text:#bdeec8;
+  --error:#ff8577; --on-gold:#15120a; --loss-border:#4a5340;
+  --rank1:#ffd700; --rank2:#dcdfd2; --rank3:#e39c5c;
+  --drop-bg:#2c1612; --drop-text:#ee978a; --drop-border:#5e2f28;
+  --sub-bg:rgba(122,176,214,.18); --sub-border:rgba(122,176,214,.45); --sub-text:#cfe4f2;
+}
+body[data-theme="blut"] {             /* Blutrot & Schwarz */
+  --bg:#0e0a0a; --card:#1a1313; --card2:#241a1a; --border:#4a2a2a;
+  --accent:#b91c1c; --accent-hover:#991b1b; --gold:#d9b46a; --gold2:#f0d49a;
+  --text:#f5eeee; --muted:#bfa6a6; --green:#6edc95; --orange:#ffad5a; --blue:#78b4f0;
+  --input-bg:#080606; --line:#2a1c1c; --hover:rgba(255,255,255,.03); --ghost:rgba(255,255,255,.06);
+  --header-bg:linear-gradient(135deg,#0a0606,#3a0e12 50%,#0a0606);
+  --notice-bg:#221616; --notice-border:#46292b; --notice-text:#f2d6d6;
+  --warn-bg:#33200b; --warn-border:#7a4c18; --warn-text:#ffdda3;
+  --ok-bg:#10281a; --ok-border:#265e3b; --ok-text:#b2efc6;
+  --error:#ff7b7b; --on-gold:#1a0c0c; --loss-border:#4f3a3a;
+  --rank1:#ffd700; --rank2:#e3dada; --rank3:#ec9f62;
+  --drop-bg:#2e1010; --drop-text:#f09090; --drop-border:#6a2626;
+  --sub-bg:rgba(120,180,240,.16); --sub-border:rgba(120,180,240,.45); --sub-text:#cfe2f8;
+}
+body[data-theme="pergament"] {        /* Pergament – hell, für helle Räume / schwache Beamer */
+  --bg:#f3ede1; --card:#fffaf0; --card2:#f6efe1; --border:#d4c6a8;
+  --accent:#8b2a1a; --accent-hover:#6e2014; --gold:#7a4a0a; --gold2:#6a3600;
+  --text:#2a2118; --muted:#5e5244; --green:#1d6b35; --orange:#9a5200; --blue:#22548f;
+  --input-bg:#fffdf8; --line:#e6dcc6; --hover:rgba(0,0,0,.03); --ghost:rgba(0,0,0,.04);
+  --header-bg:linear-gradient(135deg,#fffaf0,#efe3c8 50%,#fffaf0);
+  --notice-bg:#f1ead9; --notice-border:#cdbd97; --notice-text:#4a3a1c;
+  --warn-bg:#fdf0d5; --warn-border:#e0b468; --warn-text:#5c3a00;
+  --ok-bg:#e6f3e3; --ok-border:#a5cf9e; --ok-text:#1d5128;
+  --error:#a8251b; --on-gold:#fffaf0; --loss-border:#d4c6a8;
+  --rank1:#8f6400; --rank2:#5d5850; --rank3:#94461a;
+  --drop-bg:#f8e6e1; --drop-text:#9b2a1d; --drop-border:#e0b6aa;
+  --sub-bg:#e8eef6; --sub-border:#9cb7d6; --sub-text:#1e4c80;
+}
+body[data-theme="advent"] {           /* Tannengrün */
+  --bg:#0b1912; --card:#13271d; --card2:#1b3428; --border:#2f5543;
+  --accent:#b81f2e; --accent-hover:#9a1826; --gold:#e8c15a; --gold2:#f8dd8c;
+  --text:#f4f1e8; --muted:#b3cabd; --green:#86e8a8; --orange:#ffb347; --blue:#6cb6ff;
+  --input-bg:#07120c; --line:#1f3a2d; --hover:rgba(255,255,255,.035); --ghost:rgba(255,255,255,.06);
+  --header-bg:linear-gradient(135deg,#08140e,#183a27 50%,#08140e);
+  --notice-bg:#10241a; --notice-border:#2a4d3b; --notice-text:#d2ecdc;
+  --warn-bg:#33210a; --warn-border:#7a5418; --warn-text:#ffe0a3;
+  --ok-bg:#0f2d1b; --ok-border:#2a6a40; --ok-text:#b6f3c9;
+  --error:#ff8080; --on-gold:#10200f; --loss-border:#3f5e4f;
+  --rank1:#ffd700; --rank2:#e3ebe6; --rank3:#f0a55a;
+  --drop-bg:#2c1214; --drop-text:#f09090; --drop-border:#6a2a30;
+  --sub-bg:rgba(108,182,255,.18); --sub-border:rgba(108,182,255,.5); --sub-text:#c4e2ff;
+}
+body[data-theme="gluehwein"] {        /* Glühwein: tiefes Weinrot + Gold */
+  --bg:#170a0e; --card:#271219; --card2:#341a23; --border:#5c2d3a;
+  --accent:#c0392b; --accent-hover:#a32f24; --gold:#f0c35c; --gold2:#fbe09a;
+  --text:#f8efe9; --muted:#d6b8bb; --green:#8ce6ac; --orange:#ffb35c; --blue:#7cc0ff;
+  --input-bg:#10050a; --line:#3b1d27; --hover:rgba(255,255,255,.035); --ghost:rgba(255,255,255,.06);
+  --header-bg:linear-gradient(135deg,#12060a,#45172a 50%,#12060a);
+  --notice-bg:#241019; --notice-border:#4d2635; --notice-text:#f5dade;
+  --warn-bg:#36200a; --warn-border:#7d5520; --warn-text:#ffe0a3;
+  --ok-bg:#132b1c; --ok-border:#2d6a43; --ok-text:#b9f2cb;
+  --error:#ff8a8a; --on-gold:#2a0f15; --loss-border:#5e3b45;
+  --rank1:#ffd700; --rank2:#ebe1e3; --rank3:#f2a868;
+  --drop-bg:#33121a; --drop-text:#f59a9a; --drop-border:#702a38;
+  --sub-bg:rgba(124,192,255,.16); --sub-border:rgba(124,192,255,.45); --sub-text:#cfe6ff;
+}
+body[data-theme="winter"] {           /* Winterweiß – hell, für helle Räume / schwache Beamer */
+  --bg:#eef2f6; --card:#ffffff; --card2:#f2f5f8; --border:#c3ccd6;
+  --accent:#b0182a; --accent-hover:#8e1322; --gold:#7a4f00; --gold2:#7a3e00;
+  --text:#14202b; --muted:#46525f; --green:#11703a; --orange:#a85400; --blue:#1f5fa8;
+  --input-bg:#ffffff; --line:#dde3ea; --hover:rgba(0,0,0,.03); --ghost:rgba(0,0,0,.04);
+  --header-bg:linear-gradient(135deg,#ffffff,#e4eef6 50%,#ffffff);
+  --notice-bg:#eaf2fb; --notice-border:#b9cde3; --notice-text:#163f6b;
+  --warn-bg:#fff3dc; --warn-border:#e0b468; --warn-text:#5c3a00;
+  --ok-bg:#e4f5ea; --ok-border:#9fd3b2; --ok-text:#11512b;
+  --error:#b3202a; --on-gold:#ffffff; --loss-border:#c3ccd6;
+  --rank1:#9a7000; --rank2:#5d6875; --rank3:#9a4a1c;
+  --drop-bg:#fbecec; --drop-text:#a32828; --drop-border:#e3b4b4;
+  --sub-bg:#e3f0fb; --sub-border:#8db8e2; --sub-text:#164f8f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .2s}
+header{background:var(--header-bg);border-bottom:2px solid var(--gold);padding:.85rem 1.5rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+header h1{color:var(--gold);font-size:1.25rem;letter-spacing:3px;text-transform:uppercase;font-weight:700}
+header .sub{color:var(--muted);font-size:.78rem;margin-top:2px}
+#tname-display{margin-left:auto;color:var(--gold2);font-size:.95rem;font-weight:600}
+.hdr-tools{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.hdr-tools select{width:auto;font-size:.8rem;padding:.3rem .5rem;background:var(--ghost)}
+/* Round markers (spears / warhammers) for the non-Christmas designs */
+.rmarkers{display:inline-flex;align-items:flex-end;gap:4px;height:30px;padding:0 6px}
+.rm{display:inline-block;height:26px;color:var(--muted);opacity:.3;transition:all .3s}
+.rm svg{height:100%;width:auto;display:block;fill:currentColor}
+.rm.on{color:var(--gold);opacity:1;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--gold) 55%,transparent))}
+/* Advent: garland under the header + small wreath with candles */
+.garland{display:none;height:14px;background:
+  radial-gradient(circle at 10px 8px,#e23b3b 0 3.5px,transparent 4px) 0 0/48px 14px repeat-x,
+  radial-gradient(circle at 34px 8px,#f2c94c 0 3.5px,transparent 4px) 0 0/48px 14px repeat-x,
+  radial-gradient(ellipse at 22px 2px,#1f6b40 0 9px,transparent 10px) 0 0/24px 14px repeat-x}
+body[data-advent="1"] .garland{display:block}
+.advent-deco:empty{display:none}
+.wreath{display:inline-flex;align-items:flex-end;gap:5px;padding:0 8px 4px;position:relative;height:30px}
+.wreath::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;border-radius:6px;
+  background:radial-gradient(circle at 20% 50%,#e23b3b 0 2px,transparent 2.5px),radial-gradient(circle at 70% 50%,#e23b3b 0 2px,transparent 2.5px),#1f6b40}
+.candle{position:relative;width:7px;height:17px;background:linear-gradient(90deg,#9c1c27,#d8333f,#9c1c27);border-radius:2px 2px 1px 1px}
+.candle i{position:absolute;left:50%;top:-9px;width:6px;height:9px;margin-left:-3px;border-radius:50% 50% 45% 45%;display:none}
+.candle.lit i{display:block;background:radial-gradient(circle at 50% 70%,#fff6c4 0 25%,#ffc93b 45%,#ff8a00 75%,transparent 80%);
+  box-shadow:0 0 8px 2px rgba(255,190,60,.55);animation:flicker 2.6s ease-in-out infinite}
+@keyframes flicker{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.86) translateX(.4px)}}
+@media (prefers-reduced-motion:reduce){.candle.lit i{animation:none}}
+main{max-width:1100px;margin:0 auto;padding:1.5rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin-bottom:1.25rem}
+.card h2{color:var(--gold);font-size:1rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border);padding-bottom:.5rem;margin-bottom:1rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}main{padding:1rem}header{padding:.75rem 1rem}}
+input,select{background:var(--input-bg);border:1px solid var(--border);border-radius:4px;color:var(--text);padding:.5rem .75rem;font-size:.95rem;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 30%,transparent)}
+.btn{padding:.6rem 1.3rem;border:none;border-radius:5px;cursor:pointer;font-size:.9rem;font-weight:700;transition:all .15s;letter-spacing:.2px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:not(:disabled):hover{background:var(--accent-hover)}
+.btn-gold{background:var(--gold);color:var(--on-gold)}
+.btn-gold:not(:disabled):hover{background:var(--gold2)}
+.btn-ghost{background:var(--ghost);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:not(:disabled):hover{border-color:var(--gold);color:var(--gold)}
+.btn-sm{padding:.38rem .85rem;font-size:.82rem}
+.flex{display:flex}.gap1{gap:.5rem}.gap2{gap:1rem}.items-center{align-items:center}.justify-between{justify-content:space-between}.justify-end{justify-content:flex-end}.flex-wrap{flex-wrap:wrap}
+.mt1{margin-top:.5rem}.mt2{margin-top:1rem}.mb1{margin-bottom:.5rem}
+.text-muted{color:var(--muted);font-size:.875rem}
+.text-gold{color:var(--gold)}
+.text-right{text-align:right}
+.bold{font-weight:700}
+.badge{display:inline-block;padding:.2rem .6rem;border-radius:10px;font-size:.75rem;font-weight:700;white-space:nowrap;letter-spacing:.5px}
+.b-fire{background:#6b1e11;color:#ffc2a8;border:1px solid #a03020}
+.b-sand{background:#543808;color:#ffe6b3;border:1px solid #8a5c18}
+.b-city{background:#0f2458;color:#c4e0ff;border:1px solid #1e3e8a}
+.b-bye{background:#2a2940;color:#d0d0e0;border:1px solid #3c3a58}
+table{width:100%;border-collapse:collapse}
+th{color:var(--muted);text-align:left;padding:.5rem .6rem;border-bottom:2px solid var(--border);font-size:.78rem;text-transform:uppercase;letter-spacing:.8px;font-weight:700}
+td{padding:.6rem .6rem;border-bottom:1px solid var(--line);font-size:.9rem;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--hover)}
+.num-spinner{display:flex;align-items:center;gap:.4rem}
+.num-spinner input{width:62px;text-align:center;padding:.5rem .3rem}
+.spin-btn{width:32px;height:32px;background:var(--card2);border:1px solid var(--border);border-radius:4px;color:var(--text);cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.spin-btn:hover{border-color:var(--gold);color:var(--gold)}
+.vp-wrap{display:flex;align-items:center;gap:4px;justify-content:center}
+.vp-input{width:50px!important;text-align:center;padding:.35rem .25rem!important;font-size:.95rem}
+.vp-input.vp-win{border-color:var(--green)!important;color:var(--green);font-weight:700}
+.vp-input.vp-loss{border-color:var(--loss-border)!important;color:var(--muted)}
+.vp-sep{color:var(--muted);font-weight:700;font-size:1.1rem;min-width:12px;text-align:center}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:1.25rem;flex-wrap:wrap}
+.tab-btn{padding:.6rem 1.25rem;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;background:none;border-top:none;border-left:none;border-right:none;font-size:.9rem;font-weight:600;transition:all .15s}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab-btn:hover{color:var(--text)}
+.stand-row{display:grid;grid-template-columns:36px 1fr 60px 60px 60px 70px 80px;gap:.25rem;padding:.5rem .3rem;border-bottom:1px solid var(--line);align-items:center;font-size:.9rem}
+.stand-row.hdr{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:700;padding:.4rem .3rem}
+.stand-row:last-child{border-bottom:none}
+.rank1{color:var(--rank1)}.rank2{color:var(--rank2)}.rank3{color:var(--rank3)}
+.rank-rule{font-size:.8rem;color:var(--muted);margin:-.5rem 0 .75rem}
+.rank-rule b{color:var(--gold)}
+.notice{background:var(--notice-bg);border:1px solid var(--notice-border);border-radius:5px;padding:.7rem 1rem;font-size:.85rem;color:var(--notice-text);margin-bottom:1rem}
+.notice.warn,.warn{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn-text)}
+.notice.ok{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok-text)}
+.error-msg{color:var(--error);font-size:.85rem;margin-top:.5rem}
+.player-row{display:flex;gap:.5rem;align-items:center;margin-bottom:.45rem}
+.player-num{color:var(--muted);font-size:.82rem;min-width:22px}
+.round-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.5rem}
+.rematch-flag{font-size:.72rem;color:var(--orange);margin-left:.35rem;font-weight:600}
+.rank-tag{font-size:.78rem;margin-left:.3rem;color:var(--muted)}
+.prio-btn{background:var(--ghost);border:1px solid var(--border);border-radius:4px;cursor:pointer;font-size:1rem;padding:.2rem .5rem;transition:all .15s;color:var(--muted);line-height:1}
+.prio-btn.active{border-color:var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.prio-btn:hover{border-color:var(--gold);color:var(--gold)}
+/* Board mode switch */
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.seg-btn{background:var(--ghost);color:var(--muted);border:none;padding:.45rem .9rem;font-weight:700;cursor:pointer;font-size:.85rem}
+.seg-btn+.seg-btn{border-left:1px solid var(--border)}
+.seg-btn.active{background:var(--gold);color:var(--on-gold)}
+/* Springer badge + button */
+.sub-badge{display:inline-block;padding:.15rem .45rem;border-radius:8px;font-size:.72rem;font-weight:700;background:var(--sub-bg);border:1px solid var(--sub-border);color:var(--sub-text);margin-left:.4rem;white-space:nowrap;vertical-align:middle}
+.btn-sub{background:var(--ghost);border:1px solid var(--border);border-radius:3px;cursor:pointer;font-size:.72rem;padding:.15rem .4rem;color:var(--muted);margin-left:.35rem;transition:all .15s;white-space:nowrap;line-height:1.4;vertical-align:middle}
+.btn-sub:hover{border-color:var(--sub-border);color:var(--sub-text);background:var(--sub-bg)}
+.btn-sub.btn-drop{color:var(--drop-text);border-color:var(--drop-border)}
+/* Dropped player */
+.b-dropped{background:var(--drop-bg);color:var(--drop-text);border:1px solid var(--drop-border);font-size:.7rem;padding:.1rem .4rem;margin-left:.4rem}
+.stand-row.dropped{opacity:.5}
+/* Manual pairing editor */
+.manual-available{display:flex;flex-wrap:wrap;gap:.5rem;padding:.7rem;background:var(--input-bg);border:1px solid var(--border);border-radius:6px;min-height:50px;align-items:center}
+.manual-player{padding:.4rem .95rem;border-radius:5px;cursor:pointer;background:var(--card2);border:1px solid var(--border);font-size:.9rem;transition:all .15s;user-select:none}
+.manual-player:hover{border-color:var(--gold);color:var(--gold)}
+.manual-player.selected{background:color-mix(in srgb,var(--gold) 20%,transparent);border-color:var(--gold);color:var(--gold2);font-weight:700;box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent)}
+.manual-pair-row{display:flex;align-items:center;gap:.5rem;padding:.45rem .5rem;border-bottom:1px solid var(--line);font-size:.875rem}
+.manual-pair-row:last-child{border-bottom:none}
+.manual-vs{color:var(--muted);min-width:24px;text-align:center;font-size:.8rem}
+/* Best Painted (Abstimmung offline – nur Ergebnis) */
+.paint-mark{display:inline-block;margin-right:.4rem;padding:.05rem .4rem;border-radius:8px;font-size:.78rem;font-weight:800;white-space:nowrap;background:color-mix(in srgb,var(--gold) 16%,transparent);border:1px solid var(--gold);color:var(--gold2)}
+.paint-winners .paint-win{display:flex;gap:.6rem;align-items:center;background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:.6rem .9rem;min-width:200px}
+.paint-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.75rem 1.25rem}
+.paint-pick label{display:flex;flex-direction:column;gap:.3rem;font-weight:700}
+/* Spearhead of a player */
+.sh-tag{margin-left:.45rem;color:var(--muted);font-size:.78rem;font-weight:500}
+.sh-line{display:block;color:var(--muted);font-size:.75rem;font-weight:500;margin-top:.1rem}
+.player-row .psh{flex:1 1 36%;min-width:0;font-size:.85rem;padding:.45rem .5rem}
+.player-row .psh-army{flex-basis:34%}
+.player-row .pname{flex:1 1 26%;min-width:0;padding:.45rem .5rem}
+/* Setup: board settings on top, player list full width (room for spearhead + faction) */
+.setup-grid{grid-template-columns:1fr}
+.setup-grid>.card:first-child{order:2}
+#player-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));column-gap:1.5rem}
+@media(max-width:640px){#player-list{grid-template-columns:1fr}}
+
+/* ── Rundentimer ── */
+.timer-bar{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-left:5px solid var(--border);border-radius:8px;padding:.6rem 1rem;margin-bottom:1rem}
+.timer-clock{font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--gold2);min-width:5.2ch;line-height:1}
+.timer-mid{flex:1;min-width:200px}
+.timer-title{font-weight:700;color:var(--gold);font-size:.85rem}
+.timer-info{color:var(--muted);font-size:.82rem}
+.timer-mute{margin-top:.3rem;background:var(--warn-bg);color:var(--warn-text);border:1px solid var(--warn-border);border-radius:5px;padding:.25rem .6rem;font-size:.8rem;cursor:pointer}
+.timer-bar.tm-idle .timer-clock{color:var(--muted)}
+.timer-bar.tm-run{border-left-color:var(--green)}
+.timer-bar.tm-paused{border-left-color:var(--muted)} .timer-bar.tm-paused .timer-clock{opacity:.6}
+.timer-bar.tm-warn{border-left-color:var(--orange);background:var(--warn-bg)} .timer-bar.tm-warn .timer-clock{color:var(--orange)}
+.timer-bar.tm-over{border-left-color:var(--error);background:var(--drop-bg)} .timer-bar.tm-over .timer-clock{color:var(--error);animation:tmblink 1s steps(2) infinite}
+@keyframes tmblink{50%{opacity:.35}}
+.timer-set-wrap{flex-basis:100%;border-top:1px solid var(--border);padding-top:.6rem}
+.timer-set{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:center;font-size:.88rem}
+.timer-set label{display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap}
+.timer-set input[type=number]{width:4.5rem;padding:.3rem .4rem}
+.timer-set input[type=checkbox]{width:auto}
+.timer-set input[type=range]{width:110px;padding:0}
+</style>
+</head>
+<body>
+<header>
+  <span style="font-size:1.4rem">⚔️</span>
+  <div><h1>Spearhead Turnier</h1><div class="sub">Age of Sigmar · Tournament Organizer</div></div>
+  <div id="advent-deco" class="advent-deco"></div>
+  <div id="tname-display"></div>
+  <div class="hdr-tools">
+    <select id="theme-select" onchange="setTheme(this.value)" title="Design wählen (gilt auch für die Anzeigetafel)" aria-label="Design"></select>
+    <button class="btn btn-ghost btn-sm" id="btn-display" onclick="openDisplay()" style="display:none" title="Anzeigetafel für Beamer öffnen">📺 Anzeigetafel</button>
+  </div>
+</header>
+<div class="garland" aria-hidden="true"></div>
+<main><div id="app"></div></main>
+<script>
+// ── Constants ─────────────────────────────────────────────────────────────────
+const SETS = [
+  { id: 'fire', name: 'Fire & Jade',  cls: 'b-fire' },
+  { id: 'sand', name: 'Sand & Bone',  cls: 'b-sand' },
+  { id: 'city', name: 'City of Ash',  cls: 'b-city' },
+];
+const PTS = { win: 3, draw: 1, loss: 0, bye: 3 };
+const MIN_PLAYERS = 5, MAX_PLAYERS = 40;
+const MAX_TABLES_PER_SET = 30;
+const STORAGE_KEY = 'spearhead_live';   // full app state (auto-restore)
+const VIEW_KEY    = 'spearhead_view';   // pre-computed data for the projector display
+const PREFS_KEY   = 'spearhead_prefs';  // design settings (kept across tournaments)
+
+// Pairing cost weights (lower = better, integers). Each tier strictly dominates the next,
+// even with 40 players: rematch  >  point-group distance  >  rank distance (+ Mischen noise)
+const COST_REMATCH   = 1e12;
+const COST_GROUP     = 1e7;
+const SOFT_TOLERANCE = 3;     // "Mischen": pairings may differ by up to 3 table ranks without penalty
+const SOFT_PENALTY   = 200;   // per (excess rank)² beyond the tolerance; > max total noise (20 × 9)
+
+// ── Designs ───────────────────────────────────────────────────────────────────
+const THEMES = [
+  { id: 'classic',   name: 'Klassisch',                 marker: 'spear' },
+  { id: 'eisen',     name: 'Eisen & Glut',              marker: 'hammer' },
+  { id: 'himmel',    name: 'Himmelsblau & Gold',        marker: 'hammer' },
+  { id: 'moor',      name: 'Moor & Bronze',             marker: 'spear' },
+  { id: 'blut',      name: 'Blutrot & Schwarz',         marker: 'spear' },
+  { id: 'pergament', name: 'Pergament (hell)',          marker: 'spear' },
+  { id: 'advent',    name: 'Advent · Tannengrün',       advent: true },
+  { id: 'gluehwein', name: 'Advent · Glühwein',         advent: true },
+  { id: 'winter',    name: 'Advent · Winterweiß (hell)', advent: true },
+];
+let PREFS = loadPrefs();
+function loadPrefs() {
+  const def = { theme: 'classic', candles: 'auto' };
+  try { return Object.assign(def, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}')); }
+  catch(e) { return def; }
+}
+function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch(e) {} }
+function currentTheme() { return THEMES.find(t => t.id === PREFS.theme) || THEMES[0]; }
+// Number of Advent Sundays reached at date d (0–4). 4th Advent = last Sunday before Dec 25.
+function adventCandlesByDate(d) {
+  const y = d.getFullYear();
+  const xmasDay = new Date(y, 11, 25).getDay();
+  const fourth = new Date(y, 11, 25 - (xmasDay || 7));
+  const today = new Date(y, d.getMonth(), d.getDate());
+  let lit = 0;
+  for (let k = 0; k < 4; k++) {
+    const sunday = new Date(fourth.getFullYear(), fourth.getMonth(), fourth.getDate() - 7 * (3 - k));
+    if (today >= sunday) lit = k + 1;
+  }
+  return lit;
+}
+// one candle per round: round 1 → 1 candle … round 4 → 4 candles (setup: none)
+function candlesLit() {
+  if (S.phase === 'setup') return 0;
+  return Math.max(0, Math.min(4, S.phase === 'done' ? S.rounds.length : S.round));
+}
+// Round markers for the non-Christmas designs: one spear / warhammer per round, lit up to the current round
+const MARKER_SVG = {
+  spear:  '<svg viewBox="0 0 12 40" aria-hidden="true"><path d="M6 0 10 10 6 15 2 10Z"/><rect x="3.5" y="15" width="5" height="2" rx=".8"/><rect x="5.2" y="17" width="1.6" height="21"/><path d="M6 37 7.6 40H4.4Z"/></svg>',
+  hammer: '<svg viewBox="0 0 20 40" aria-hidden="true"><path d="M1 3h7l1-1h2l1 1h7v9h-7l-1 1H9l-1-1H1Z"/><rect x="9" y="13" width="2" height="23"/><rect x="8" y="35" width="4" height="4" rx="1"/></svg>',
+};
+function roundMarkersHTML(kind, lit, total) {
+  total = Math.max(1, Math.min(12, total || 4));
+  const svg = MARKER_SVG[kind] || MARKER_SVG.spear;
+  let h = '';
+  for (let i = 0; i < total; i++) h += `<span class="rm${i < lit ? ' on' : ''}">${svg}</span>`;
+  return `<div class="rmarkers" title="Runde ${Math.min(lit, total)} von ${total}">${h}</div>`;
+}
+// rounds reached so far (setup: 0, done: all rounds played)
+function roundsLit() { return S.phase === 'setup' ? 0 : S.phase === 'done' ? S.rounds.length : S.round; }
+// what the header shows: Advent designs → wreath with candles, all others → spears / warhammers
+function decoView() {
+  const th = currentTheme();
+  return th.advent ? { kind: 'candles', lit: candlesLit(), total: 4 }
+                   : { kind: th.marker || 'spear', lit: roundsLit(), total: S.totalRounds || 4 };
+}
+function decoHTML() {
+  const d = decoView();
+  return d.kind === 'candles' ? adventWreathHTML(d.lit) : roundMarkersHTML(d.kind, d.lit, d.total);
+}
+function adventWreathHTML(lit) {
+  return `<div class="wreath" title="${lit ? lit + '. Advent' : 'Adventskranz'}">` +
+    [0,1,2,3].map(i => `<span class="candle${i < lit ? ' lit' : ''}"><i></i></span>`).join('') + `</div>`;
+}
+function applyTheme() {
+  const th = currentTheme();
+  document.body.dataset.theme  = th.id;
+  document.body.dataset.advent = th.advent ? '1' : '0';
+  const deco = document.getElementById('advent-deco');
+  if (deco) deco.innerHTML = decoHTML();
+  const ts = document.getElementById('theme-select');
+  if (ts) ts.innerHTML = THEMES.map(t => `<option value="${t.id}" ${t.id === th.id ? 'selected' : ''}>🎨 ${t.name}</option>`).join('');
+}
+function setTheme(id)  { PREFS.theme = id;  savePrefs(); applyTheme(); saveToStorage(); }
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let S = freshState();
+let restoredNotice = null;   // timestamp text if state was restored from browser storage
+let otherTabWarning = false; // another browser tab changed the tournament
+let flashMsg = null;         // one-shot notice shown on the next render
+function freshState() {
+  return {
+    phase:'setup', name:'', players:[], tables:[], rounds:[], round:0,
+    tab:'pairings', priority:[], substitutes:[], manualMode:false, manualSel:null,
+    manualBackup:null, editRound:null, boardMode:'multi', singleSet:'city',
+    paint: freshPaint(), timer: freshTimer(), totalRounds: 4,
+  };
+}
+function deepCopy(o) { return JSON.parse(JSON.stringify(o)); }
+function flash(text, kind='') { flashMsg = {text, kind}; }
+
+// ── Derived helpers ───────────────────────────────────────────────────────────
+function isActive(p) { return !!p && p.active !== false; }
+function matchResult(m) {
+  if (m.p2 === null) return 'bye';
+  if (m.vp1 === null || m.vp2 === null) return null;
+  if (m.vp1 > m.vp2) return 'p1';
+  if (m.vp2 > m.vp1) return 'p2';
+  return 'draw';
+}
+function roundComplete(round) {
+  return !!round && round.pairings.length > 0 &&
+    round.pairings.every(m => m.p2===null || (m.vp1!==null && m.vp2!==null));
+}
+function canReroll(round) {
+  return !!round && round.pairings.every(m => m.p2===null || (m.vp1===null && m.vp2===null));
+}
+function pts(pid) {
+  let p = 0;
+  S.rounds.forEach(r => {
+    // A bye only counts once its round is finished (it has not been "played" before that).
+    const byeConfirmed = roundComplete(r);
+    r.pairings.forEach(m => {
+      const res = matchResult(m);
+      if (res === 'bye'  && m.p1 === pid) { if (byeConfirmed) p += PTS.bye; return; }
+      if (res === 'p1'   && m.p1 === pid) p += PTS.win;
+      if (res === 'p2'   && m.p2 === pid) p += PTS.win;
+      if (res === 'draw' && (m.p1 === pid || m.p2 === pid)) p += PTS.draw;
+    });
+  });
+  return p;
+}
+// VP for a bye: average VP of the player's own played games (both scores entered), rounded down.
+// Recomputed live, so it follows the player's later games too. No games yet → 0.
+function byeVP(pid) {
+  let v = 0, n = 0;
+  S.rounds.forEach(r => r.pairings.forEach(m => {
+    if (m.p2 === null || m.vp1 === null || m.vp2 === null) return;
+    if (m.p1 === pid) { v += m.vp1; n++; }
+    else if (m.p2 === pid) { v += m.vp2; n++; }
+  }));
+  return n ? Math.floor(v / n) : 0;
+}
+function totalVP(pid) {
+  let v = 0, byes = 0;
+  S.rounds.forEach(r => {
+    const byeConfirmed = roundComplete(r);   // like MP: a bye counts once its round is finished
+    r.pairings.forEach(m => {
+      if (m.p2 === null) { if (m.p1 === pid && byeConfirmed) byes++; return; }
+      if (m.p1 === pid && m.vp1 !== null) v += m.vp1;
+      if (m.p2 === pid && m.vp2 !== null) v += m.vp2;
+    });
+  });
+  return v + byes * byeVP(pid);
+}
+function setCounts(pid) {
+  const c = {}; SETS.forEach(s => c[s.id] = 0);
+  S.rounds.forEach(r => r.pairings.forEach(m => {
+    if (!m.setId || m.p2 === null) return;
+    if (matchResult(m) === null) return; // only played games
+    if (m.p1 === pid || m.p2 === pid) c[m.setId]++;
+  }));
+  return c;
+}
+// Buchholz Cut 1 = sum of the current MP of every opponent faced (once per game played),
+// without the weakest opponent. A round without a real opponent (bye, game vs. the house)
+// already is the "cut" round – then nothing else is dropped. Unplayed games don't count.
+function buchholz(pid) { return buchholzDetail(pid).value; }
+function buchholzDetail(pid) {
+  const opp = []; let noOpp = false;
+  S.rounds.forEach(r => r.pairings.forEach(m => {
+    if (m.p1 !== pid && m.p2 !== pid) return;
+    if (m.p2 === null) { if (m.p1 === pid && roundComplete(r)) noOpp = true; return; }
+    if (matchResult(m) === null) return;
+    if (isHouse(m)) { noOpp = true; return; }
+    opp.push(pts(m.p1 === pid ? m.p2 : m.p1));
+  }));
+  const sum = opp.reduce((a, b) => a + b, 0);
+  const cut = noOpp || !opp.length ? null : Math.min(...opp);
+  return { opp, noOpp, sum, cut, value: cut === null ? sum : sum - cut };
+}
+// tooltip text, e.g. "Gegner-MP 3 + 6 + 7 = 16 − schwächster Gegner 3 = 13"
+function buchholzTitle(pid) {
+  const d = buchholzDetail(pid);
+  if (!d.opp.length) return 'Buchholz Cut 1: noch keine gewerteten Gegner';
+  const base = `Gegner-MP ${d.opp.join(' + ')} = ${d.sum}`;
+  if (d.noOpp) return `Buchholz Cut 1: ${base} (Freilos/Orga-Spiel ist das Streichergebnis, nichts weiter gestrichen)`;
+  return `Buchholz Cut 1: ${base} − schwächster Gegner ${d.cut} = ${d.value}`;
+}
+function wdl(pid) {
+  let w=0,d=0,l=0;
+  S.rounds.forEach(r => {
+    const byeConfirmed = roundComplete(r);
+    r.pairings.forEach(m => {
+      const res = matchResult(m);
+      if (res === 'bye' && m.p1 === pid) { if (byeConfirmed) w++; return; }
+      if (res === null) return;
+      if (m.p1 === pid) { if(res==='p1')w++; else if(res==='draw')d++; else l++; }
+      else if (m.p2 === pid) { if(res==='p2')w++; else if(res==='draw')d++; else l++; }
+    });
+  });
+  return {w,d,l};
+}
+function timesPlayed(a, b) {
+  let n = 0;
+  S.rounds.forEach(r => r.pairings.forEach(m => {
+    if ((m.p1===a && m.p2===b) || (m.p1===b && m.p2===a)) n++;
+  }));
+  return n;
+}
+function hasPlayed(a, b) { return timesPlayed(a, b) > 0; }
+function hadBye(pid) {
+  return S.rounds.some(r => r.pairings.some(m => m.p1===pid && (m.p2===null || isHouse(m))));
+}
+// ── RANKING ── 1. Match-Punkte (Sieg 3, Unentschieden 1, Freilos 3)  2. Siegpunkte  3. Buchholz Cut 1
+// Players equal in all three keep their registration order. Dropped players keep their place by score.
+function rankKey(pid) { return [pts(pid), totalVP(pid), buchholz(pid)]; }
+function compareKeys(a, b) { return (b[0] - a[0]) || (b[1] - a[1]) || (b[2] - a[2]); }
+function sortedPlayers() {
+  const k = {};
+  S.players.forEach(p => k[p.id] = rankKey(p.id));
+  return [...S.players].sort((a, b) => compareKeys(k[a.id], k[b.id]));
+}
+function activePlayers() { return sortedPlayers().filter(isActive); }
+function rankMap() { const r = {}; sortedPlayers().forEach((p,i) => r[p.id] = i+1); return r; }
+// Bye (from round 2): the LAST-placed active player in the standings who has not had a bye yet.
+// If everyone already had one: the last-placed active player. Round 1: random (random=true).
+function pickByePlayer(pool, random=false) {
+  const all        = pool || activePlayers();
+  const candidates = all.filter(p => !hadBye(p.id));
+  const eligible   = candidates.length > 0 ? candidates : all;
+  if (random) return eligible[Math.floor(Math.random() * eligible.length)];
+  const pos = {}; sortedPlayers().forEach((p, i) => pos[p.id] = i);
+  return eligible.reduce((last, p) => pos[p.id] > pos[last.id] ? p : last);
+}
+function setsInUse()   { return SETS.filter(s => S.tables.some(t => t.setId === s.id)); }
+// Single-board view: only one board type → no set columns / set statistics anywhere
+function singleBoard() { return S.boardMode === 'single' || setsInUse().length <= 1; }
+function pairSignature(ps) {
+  return ps.map(m => m.p2===null ? `${m.p1}:X` : [m.p1,m.p2].sort((x,y)=>x-y).join(':')).sort().join('|');
+}
+function pairingDiffersFromIdeal(round) {
+  if (!round?.idealPairings) return false;
+  return pairSignature(round.pairings) !== pairSignature(round.idealPairings);
+}
+// ── Springer (Orga): instead of a bye, the free player can play against an orga member.
+// The game counts normally for the player (result, VP, set), the Springer is not in the standings,
+// the game does not count for Buchholz (like a bye) and counts as "had a bye" for later byes.
+const HOUSE = 0;                                    // player id of the Springer (real players start at 1)
+function isHouse(m) { return !!m && m.p2 === HOUSE; }
+function houseName() { return String(S.houseName || '').trim() || 'Springer (Orga)'; }
+function getPlayer(id) {
+  if (id === HOUSE) return { id: HOUSE, name: houseName(), active: true, house: true };
+  return S.players.find(p => p.id===id);
+}
+// Spearhead of a player (falls back to the faction) + tooltip text
+function shOf(p)    { return p ? String(p.spearhead || p.army || '').trim() : ''; }
+function shTitle(p) { return p ? [p.army, p.spearhead].map(x => String(x || '').trim()).filter(Boolean).join(' – ') : ''; }
+function shTag(p, cls='sh-tag') { const t = shOf(p); return t ? `<span class="${cls}" title="${esc(shTitle(p))}">${esc(t)}</span>` : ''; }
+function getSet(id)    { return SETS.find(s => s.id===id); }
+function sortForDisplay(pairings) {
+  return [...pairings].sort((a,b) =>
+    ((a.p2===null) - (b.p2===null)) || ((a.tableId ?? 999) - (b.tableId ?? 999)));
+}
+
+// ── Springer (substitute) helpers ─────────────────────────────────────────────
+function getSub(roundNum, playerId) {
+  return (S.substitutes||[]).find(s => s.roundNum===roundNum && s.playerId===playerId);
+}
+function editSub(roundNum, playerId) {
+  const cur = getSub(roundNum, playerId);
+  const pl  = getPlayer(playerId);
+  const name = prompt(
+    `Springer für ${pl?.name||'?'} (Runde ${roundNum}):\nName des Springers eingeben – leer lassen zum Entfernen:`,
+    cur?.subName || ''
+  );
+  if (name === null) return;
+  S.substitutes = (S.substitutes||[]).filter(s => !(s.roundNum===roundNum && s.playerId===playerId));
+  if (name.trim()) S.substitutes.push({roundNum, playerId, subName: name.trim()});
+  render();
+}
+
+// ── Render dispatcher ─────────────────────────────────────────────────────────
+function render() {
+  document.getElementById('tname-display').textContent = S.name || '';
+  const el = document.getElementById('app');
+  applyTheme();
+  let body;
+  if (S.phase==='setup')       body = renderSetup();
+  else if (S.phase==='active') body = renderActive();
+  else                         body = renderDone();
+  el.innerHTML = bannersHTML() + body;
+  attachListeners();
+  saveToStorage();
+}
+
+function bannersHTML() {
+  let h = '';
+  if (otherTabWarning) h += `<div class="notice warn">⚠ Das Turnier wurde in einem <b>anderen Browserfenster/Tab</b> geändert.
+    Bitte nur in EINEM Fenster bearbeiten. Diese Seite neu laden (F5), um den aktuellen Stand zu übernehmen.</div>`;
+  if (restoredNotice) h += `<div class="notice ok flex items-center justify-between gap1 flex-wrap">
+    <span>✔ Gespeicherter Turnierstand vom ${esc(restoredNotice)} wurde automatisch wiederhergestellt.</span>
+    <button class="btn btn-ghost btn-sm" onclick="dismissRestore()">OK</button></div>`;
+  if (flashMsg) { h += `<div class="notice ${flashMsg.kind}">${esc(flashMsg.text)}</div>`; flashMsg = null; }
+  return h;
+}
+function dismissRestore() { restoredNotice = null; render(); }
+
+function saveToStorage() {
+  S.savedAt = new Date().toISOString();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch(e) {}
+  const view = buildDisplayView();
+  try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch(e) {}
+  pushToDisplays(view);
+  const btn = document.getElementById('btn-display');
+  if (btn) btn.style.display = S.phase === 'setup' ? 'none' : '';
+}
+
+// ── Projector sync via postMessage ──
+// Browsers like Firefox give every local file (file://) its own storage, so the display page
+// cannot read our localStorage. Instead the display window says "hello" every 2 s and we send it
+// the current view directly – this works in every browser, also after reloading either page.
+const displayWindows = new Set();
+function pushToDisplays(view) {
+  if (!displayWindows.size) return;
+  const msg = { type: 'spearhead-view', view: view || buildDisplayView() };
+  for (const w of [...displayWindows]) {
+    try {
+      if (!w || w.closed) { displayWindows.delete(w); continue; }
+      w.postMessage(msg, '*');
+    } catch(e) { displayWindows.delete(w); }
+  }
+}
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (!d || typeof d !== 'object' || d.type !== 'spearhead-hello' || !e.source) return;
+  displayWindows.add(e.source);
+  try { e.source.postMessage({ type: 'spearhead-view', view: buildDisplayView() }, '*'); } catch(err) {}
+});
+
+function restoreFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    if (!d || typeof d !== 'object' || !Array.isArray(d.players) ||
+        !Array.isArray(d.rounds) || !Array.isArray(d.tables)) return false;
+    if (d.phase === 'setup' && d.players.length === 0 && !d.name) return false;
+    if (d.phase !== 'setup' && !d.rounds.length) return false;
+    S = Object.assign(freshState(), d);
+    paint();
+    S.timer = Object.assign(freshTimer(), d.timer && typeof d.timer === 'object' ? d.timer : {});
+    S.manualSel = null;
+    return true;
+  } catch(e) { return false; }
+}
+
+// Everything the projector page needs, already computed → it never calculates on its own.
+function buildDisplayView() {
+  const th = currentTheme();
+  const view = { v: 2, name: S.name, phase: S.phase, round: S.round, totalRounds: S.totalRounds, paintAny: false,
+                 theme: th.id, deco: decoView(), single: singleBoard(),
+                 updated: new Date().toISOString(), pairings: [], standings: [] };
+  if (S.phase === 'setup') return view;
+  if (S.phase === 'active') view.timer = timerView();
+  const sorted = sortedPlayers();
+  const rank = {}; sorted.forEach((p,i) => rank[p.id] = i+1);
+  const places = S.phase === 'done' ? paintPlaces() : {};   // Best Painted only after the end
+  view.paintAny = Object.keys(places).length > 0;
+  view.standings = sorted.map((p,i) => ({
+    rank: i+1, name: p.name, mp: pts(p.id), vp: totalVP(p.id), bh: buchholz(p.id),
+    dropped: !isActive(p), paint: places[p.id] || null, sh: shOf(p),
+  }));
+  const round = S.rounds[S.round-1];
+  if (round) view.pairings = sortForDisplay(round.pairings).map(m => {
+    const side = pid => {
+      if (pid === HOUSE) return { name: houseName(), mp: null, rank: null, sub: null, sh: S.houseName ? 'Springer (Orga)' : '', house: true };
+      const sub = getSub(round.num, pid);
+      return { name: getPlayer(pid)?.name || '?', mp: pts(pid), rank: rank[pid] || null, sub: sub ? sub.subName : null, sh: shOf(getPlayer(pid)) };
+    };
+    return { table: m.tableId, set: m.setId, bye: m.p2 === null, rematch: !!m.isRematch,
+             vp1: m.vp1, vp2: m.vp2, res: matchResult(m),
+             byeVP: m.p2 === null ? byeVP(m.p1) : null,
+             p1: side(m.p1), p2: m.p2 === null ? null : side(m.p2) };
+  });
+  return view;
+}
+
+function openDisplay() {
+  let url;
+  try { url = new URL('spearhead-display.html', location.href).href; }
+  catch(e) { url = 'spearhead-display.html'; }
+  const w = window.open(url, 'spearhead-display', 'width=1280,height=720');
+  if (w) displayWindows.add(w);
+  else alert('Das Fenster der Anzeigetafel wurde blockiert. Bitte Pop-ups für diese Seite erlauben und erneut klicken.');
+}
+
+// ── SETUP ─────────────────────────────────────────────────────────────────────
+function renderSetup() {
+  const named  = S.players.filter(p => p.name.trim()).length;
+  const needed = Math.floor(named/2);
+  const total  = S.tables.length;
+  const ok     = total >= needed;
+  return `
+<div class="card">
+  <div class="flex items-center justify-between" style="margin-bottom:.75rem">
+    <h2 style="margin:0;border:none;padding:0">Turnier einrichten</h2>
+    <div class="flex gap1">
+      <label class="btn btn-ghost btn-sm" style="cursor:pointer" title="Konfiguration oder Protokoll laden">
+        📂 Laden
+        <input type="file" accept=".json" style="display:none" onchange="loadFile(this)">
+      </label>
+      <button class="btn btn-ghost btn-sm" onclick="saveConfig()">💾 Speichern</button>
+    </div>
+  </div>
+  <label class="text-muted">Turniername (optional)</label>
+  <input class="mt1" id="inp-tname" type="text" placeholder="z.B. Frühjahrsturnier 2026" value="${esc(S.name)}">
+</div>
+<div class="grid2 setup-grid">
+  <div class="card">
+    <h2>Spieler <span class="text-muted">(${MIN_PLAYERS}–${MAX_PLAYERS})</span></h2>
+    <div id="player-list">
+      ${S.players.map((p,i) => `
+      <div class="player-row">
+        <span class="player-num">${i+1}.</span>
+        <input type="text" class="pname" data-i="${i}" value="${esc(p.name)}" placeholder="Name">
+        <input type="text" class="psh" data-i="${i}" data-f="spearhead" value="${esc(p.spearhead||'')}" placeholder="Spearhead" title="Spearhead (z. B. Cursed Shacklehorde)">
+        <input type="text" class="psh psh-army" data-i="${i}" data-f="army" value="${esc(p.army||'')}" placeholder="Fraktion" title="Fraktion (z. B. Nighthaunt)">
+        <button class="btn btn-ghost btn-sm" onclick="rmPlayer(${i})" style="min-width:28px;padding:.25rem .5rem">×</button>
+      </div>`).join('')}
+    </div>
+    <div class="flex gap1 mt2 items-center">
+      <button class="btn btn-ghost" onclick="addPlayer()" ${S.players.length>=MAX_PLAYERS?'disabled':''}>+ Spieler</button>
+      <span class="text-muted" style="margin-left:auto">${S.players.length}/${MAX_PLAYERS}</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Tische &amp; Boards</h2>
+    <div class="seg" role="group" aria-label="Board-Modus">
+      <button class="seg-btn ${S.boardMode!=='single'?'active':''}" onclick="setBoardMode('multi')" title="Mehrere Board-Typen (Sets) mit Set-Verteilung">Mehrere Board-Typen</button>
+      <button class="seg-btn ${S.boardMode==='single'?'active':''}" onclick="setBoardMode('single')" title="Alle Tische haben dasselbe Board – keine Set-Spalten">Nur ein Board-Typ</button>
+    </div>
+    ${S.boardMode==='single' ? `
+    <div class="flex items-center gap2 mt2 flex-wrap">
+      <select id="single-set" onchange="setSingleSet(this.value)" style="width:auto">
+        ${SETS.map(s=>`<option value="${s.id}" ${S.singleSet===s.id?'selected':''}>${s.name}</option>`).join('')}
+      </select>
+      <div class="num-spinner">
+        <button class="spin-btn" onclick="changeTables('${S.singleSet}',-1)">−</button>
+        <input type="number" value="${S.tables.length}" readonly>
+        <button class="spin-btn" onclick="changeTables('${S.singleSet}',1)">+</button>
+      </div>
+      <span class="text-muted">Tische</span>
+    </div>
+    <div class="notice ${ok?'':'warn'} mt2">
+      ${total} Tische · ${needed} benötigt pro Runde
+      ${!ok&&named>0?'<br>⚠ Zu wenig Tische!':''}
+    </div>
+  </div>
+</div>` : `
+    ${SETS.map(s => {
+      const isPrio = (S.priority||[]).includes(s.id);
+      return `
+    <div class="flex items-center gap2 mt2">
+      <span class="badge ${s.cls}" style="min-width:105px">${s.name}</span>
+      <div class="num-spinner">
+        <button class="spin-btn" onclick="changeTables('${s.id}',-1)">−</button>
+        <input type="number" value="${tableCount(s.id)}" readonly>
+        <button class="spin-btn" onclick="changeTables('${s.id}',1)">+</button>
+      </div>
+      <span class="text-muted">Tische</span>
+      <button class="prio-btn ${isPrio?'active':''}" onclick="togglePriority('${s.id}')"
+              title="${isPrio?'Priorität aktiv – dieses Set wird bevorzugt':'Dieses Set priorisieren'}">
+        ${isPrio?'⭐':'☆'} Priorität
+      </button>
+    </div>`;}).join('')}
+    <div class="notice ${ok?'':'warn'} mt2">
+      ${total} Tische gesamt · ${needed} benötigt pro Runde
+      ${!ok&&named>0?'<br>⚠ Zu wenig Tische!':''}
+    </div>
+  </div>
+</div>`}
+<div class="card">
+  <h2>⏱ Runden &amp; Timer</h2>
+  <div class="timer-set" style="margin-bottom:.6rem">
+    <label><b>Anzahl Runden</b> <input type="number" min="1" max="20" value="${S.totalRounds}" onchange="setTotalRounds(this.value)"></label>
+    <span class="text-muted" style="font-size:.8rem">Rundenanzeige im Kopf: pro Runde ein Speer bzw. Kriegshammer (Advent-Designs: eine Kerze mehr).</span>
+  </div>
+  ${timerSettingsHTML()}
+  <div class="text-muted" style="font-size:.78rem;margin-top:.5rem">Der Timer wird in jeder Runde von Hand gestartet (Pause und ±Minuten möglich). Erinnerung und Endgong spielt der Rechner mit der Hauptapp ab – Lautsprecher anschließen und vorher einmal testen.</div>
+</div>
+<div style="text-align:center">
+  <button class="btn btn-gold" style="font-size:1rem;padding:.75rem 2rem" onclick="startTournament()">Turnier starten ⚔️</button>
+  <div id="setup-err" class="error-msg"></div>
+</div>`;
+}
+
+function tableCount(setId) { return S.tables.filter(t=>t.setId===setId).length; }
+function togglePriority(setId) {
+  const p = S.priority || [];
+  S.priority = p.includes(setId) ? p.filter(x=>x!==setId) : [...p, setId];
+  render();
+}
+function addPlayer() {
+  if (S.players.length>=MAX_PLAYERS) return;
+  const id = S.players.length ? Math.max(...S.players.map(p=>p.id))+1 : 1;
+  S.players.push({id, name:'', active:true});
+  render();
+  setTimeout(()=>{ const ins=document.querySelectorAll('.pname'); if(ins.length) ins[ins.length-1].focus(); },20);
+}
+function rmPlayer(i) { S.players.splice(i,1); render(); }
+function setBoardMode(mode) {
+  if (mode === 'single') {
+    S.singleSet = setsInUse()[0]?.id || S.singleSet || 'city';
+    S.tables.forEach(t => t.setId = S.singleSet);
+    S.tables = S.tables.slice(0, MAX_TABLES_PER_SET);
+    S.priority = [];
+  }
+  S.boardMode = mode;
+  render();
+}
+function setSingleSet(setId) {
+  if (!SETS.some(s => s.id === setId)) return;
+  S.singleSet = setId;
+  S.tables.forEach(t => t.setId = setId);
+  render();
+}
+function changeTables(setId, d) {
+  const cur = tableCount(setId);
+  if (cur+d<0 || cur+d>MAX_TABLES_PER_SET) return;
+  if (d>0) {
+    const maxId = S.tables.length ? Math.max(...S.tables.map(t=>t.id)) : 0;
+    S.tables.push({id:maxId+1,setId});
+  } else {
+    const idx = [...S.tables].map((t,i)=>({t,i})).filter(x=>x.t.setId===setId).pop();
+    if (idx) S.tables.splice(idx.i,1);
+  }
+  render();
+}
+
+function startTournament() {
+  S.name = (S.name||'').trim();
+  S.players.forEach(p => { p.name = (p.name||'').trim(); p.active = true; });
+  S.players = S.players.filter(p=>p.name);
+  const fail = msg => { render(); const e = document.getElementById('setup-err'); if (e) e.textContent = msg; };
+  if (S.players.length<MIN_PLAYERS) return fail(`Mindestens ${MIN_PLAYERS} Spieler benötigt.`);
+  if (S.players.length>MAX_PLAYERS) return fail(`Maximal ${MAX_PLAYERS} Spieler erlaubt.`);
+  const seen = new Set();
+  for (const p of S.players) {
+    const k = p.name.toLowerCase();
+    if (seen.has(k)) return fail(`Der Name „${p.name}“ kommt doppelt vor – bitte eindeutige Namen verwenden.`);
+    seen.add(k);
+  }
+  if (S.tables.length<Math.floor(S.players.length/2)) return fail('Zu wenig Tische.');
+  S.phase='active'; S.rounds=[]; S.round=0; S.tab='pairings';
+  generateRound();
+  timerClear();
+  render();
+}
+
+// ── ACTIVE ────────────────────────────────────────────────────────────────────
+function renderActive() {
+  if (S.tab === 'sets' && singleBoard()) S.tab = 'pairings';
+  const round = S.rounds[S.round-1];
+  const nAct  = S.players.filter(isActive).length;
+  const nDrop = S.players.length - nAct;
+  return `
+<div class="round-hdr">
+  <div>
+    <div class="text-gold bold" style="font-size:1.2rem">Runde ${S.round} <span class="text-muted" style="font-size:.95rem">von ${S.totalRounds}</span>
+      <button class="btn-sub" onclick="editTotalRounds()" title="Anzahl der Runden ändern">✎</button></div>
+    <div class="text-muted">${nAct} Spieler${nDrop?` (+${nDrop} ausgeschieden)`:''} · ${S.tables.length} Tische</div>
+  </div>
+  <div class="flex gap1 flex-wrap justify-end" id="round-controls">${roundControlsHTML(round)}</div>
+</div>
+${timerBarHTML()}
+<div class="tabs">
+  <button class="tab-btn ${S.tab==='pairings'?'active':''}" onclick="setTab('pairings')">Paarungen</button>
+  <button class="tab-btn ${S.tab==='standings'?'active':''}" onclick="setTab('standings')">Tabelle</button>
+  ${singleBoard()?'':`<button class="tab-btn ${S.tab==='sets'?'active':''}" onclick="setTab('sets')">Set-Übersicht</button>`}
+  ${S.rounds.length>1?`<button class="tab-btn ${S.tab==='history'?'active':''}" onclick="setTab('history')">Vergangene Runden</button>`:''}
+  <button class="tab-btn ${S.tab==='paint'?'active':''}" onclick="setTab('paint')">🖌️ Best Painted</button>
+</div>
+${S.tab==='pairings'  ? renderPairings(round) : ''}
+${S.tab==='standings' ? renderStandings() : ''}
+${S.tab==='sets'      ? renderSets() : ''}
+${S.tab==='history'   ? renderHistory() : ''}
+${S.tab==='paint'     ? renderPaint() : ''}
+<div class="flex gap1 justify-end mt2 flex-wrap">
+  ${S.tab==='pairings' && !S.manualMode ? `<button class="btn btn-ghost btn-sm" onclick="fillRandomResults()" title="Nur zum Testen: alle offenen Ergebnisse dieser Runde mit Zufallswerten füllen">🧪 Test: Zufallsergebnisse</button>` : ''}
+  <button class="btn btn-ghost btn-sm" onclick="saveSnapshot()" title="Aktuellen Stand (inkl. laufender Runde) als Datei sichern">💾 Zwischenstand speichern</button>
+  <button class="btn btn-ghost btn-sm" onclick="confirmNewTournament()">Neues Turnier…</button>
+</div>`;
+}
+
+function roundControlsHTML(round) {
+  if (S.manualMode) return '';
+  const complete = roundComplete(round);
+  const canEdit  = canReroll(round);
+  let h = '';
+  if (canEdit) {
+    if (S.round > 1) h += `<button class="btn btn-ghost" onclick="undoRound()" title="Diese noch ungespielte Runde verwerfen und zur vorherigen Runde zurückkehren">↶ Runde zurück</button>`;
+    if (pairingDiffersFromIdeal(round)) h += `<button class="btn btn-ghost" onclick="resetToIdeal()" title="Zur ursprünglichen Swiss-Paarung zurücksetzen">↩ Ideal</button>`;
+    h += `<button class="btn btn-ghost" onclick="rerollSoft()"
+      title="${S.round===1?'Paarungen neu auslosen (zufällig)':'Paarungen leicht mischen – nur innerhalb der Punktegruppen und max. '+SOFT_TOLERANCE+' Tabellenplätze Abstand'}">
+      🎲 ${S.round===1?'Neu auslosen':'Mischen'}</button>`;
+    h += `<button class="btn btn-ghost" onclick="openManualMode()" title="Paarungen manuell bearbeiten">✏ Manuell</button>`;
+  }
+  if (complete) h += S.round >= S.totalRounds
+    ? `<button class="btn btn-gold" onclick="endTournament()">🏆 Turnier beenden (letzte Runde)</button>`
+    : `<button class="btn btn-gold" onclick="nextRound()">Nächste Runde →</button>
+    <button class="btn btn-ghost" onclick="endTournament()" title="Vorzeitig beenden">Turnier beenden</button>`;
+  return h;
+}
+function updateRoundControls(round) {
+  const c = document.querySelector('#round-controls');
+  if (c) c.innerHTML = roundControlsHTML(round);
+}
+
+// ── PAIRINGS VIEW ─────────────────────────────────────────────────────────────
+function renderPairings(round) {
+  if (!round) return '';
+  if (S.manualMode) return renderManualEditor(round);
+  const rematches = round.pairings.filter(m=>m.isRematch&&m.p2!==null);
+  const ro = rankMap();
+  return `
+${rematches.length ? `<div class="notice warn">⚠ ${rematches.length} Wiederholungspaarung(en) – unvermeidbar bei dieser Spieler-/Rundenanzahl.</div>` : ''}
+<div class="card">
+  <h2>Paarungen – Runde ${round.num}</h2>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr>
+      <th style="width:56px">Tisch</th>
+      ${singleBoard()?'':'<th style="width:120px">Set</th>'}
+      <th>Spieler 1</th>
+      <th style="width:120px;text-align:center">Siegpunkte</th>
+      <th>Spieler 2</th>
+    </tr></thead>
+    <tbody>${sortForDisplay(round.pairings).map(m=>renderMatchRow(m,ro)).join('')}</tbody>
+  </table>
+  </div>
+</div>`;
+}
+
+// Bye ↔ game against the Springer (Orga). Uses a free table; other tables stay as they are.
+function placeHouseGame(round, m) {
+  const used = new Set(round.pairings.filter(x => x !== m && x.p2 !== null && x.tableId != null).map(x => x.tableId));
+  const free = S.tables.filter(t => !used.has(t.id));
+  if (!free.length) return false;
+  const sc = setCounts(m.p1);
+  free.sort((a, b) => ((sc[a.setId] || 0) - (sc[b.setId] || 0)) || (a.id - b.id));
+  m.tableId = free[0].id; m.setId = free[0].setId;
+  return true;
+}
+function applyHouse(round, quiet) {
+  const m = round && round.pairings.find(x => x.p2 === null);
+  if (!m) return false;
+  Object.assign(m, { p2: HOUSE, vp1: null, vp2: null, isRematch: false });
+  if (!placeHouseGame(round, m)) {
+    Object.assign(m, { p2: null, tableId: null, setId: null });
+    round.house = false;
+    const msg = `Kein freier Tisch für das Spiel gegen ${houseName()} – es bleibt beim Freilos.`;
+    if (quiet) flash(msg, 'warn'); else alert(msg);
+    return false;
+  }
+  round.house = true;
+  return true;
+}
+function playVsHouse() {
+  const round = S.rounds[S.round-1];
+  if (!round || S.phase !== 'active' || S.manualMode) return;
+  if (applyHouse(round, false)) flash(`Statt Freilos: Spiel gegen ${houseName()} an Tisch ${round.pairings.find(isHouse).tableId}.`, 'ok');
+  render();
+}
+function houseToBye() {
+  const round = S.rounds[S.round-1];
+  const m = round && round.pairings.find(isHouse);
+  if (!m || S.manualMode) return;
+  if ((m.vp1 !== null || m.vp2 !== null) && !confirm('Für dieses Spiel sind schon Siegpunkte eingetragen. Trotzdem zurück zum Freilos?')) return;
+  Object.assign(m, { p2: null, tableId: null, setId: null, vp1: null, vp2: null });
+  round.house = false;
+  render();
+}
+function renameHouse() {
+  const n = prompt('Name des Springers (Orga), z. B. „René (Orga)“:', houseName());
+  if (n === null) return;
+  S.houseName = n.trim().slice(0, 40);
+  render();
+}
+
+function renderMatchRow(m, rankOf={}) {
+  const sb = singleBoard();
+  const p1 = getPlayer(m.p1);
+  const p2 = m.p2!==null ? getPlayer(m.p2) : null;
+  const rankTag = pid => rankOf[pid] ? `<span class="rank-tag">#${rankOf[pid]}</span>` : '';
+
+  if (!p2) {
+    const sub1 = getSub(S.round, m.p1);
+    return `<tr>
+      <td>${sb?'<span class="badge b-bye">Freilos</span>':'<span class="text-muted">—</span>'}</td>
+      ${sb?'':'<td><span class="badge b-bye">Freilos</span></td>'}
+      <td>
+        <strong>${esc(p1?.name||'?')}</strong>${rankTag(m.p1)}${shTag(p1,'sh-line')}
+        ${sub1 ? `<span class="sub-badge" title="Springer">S: ${esc(sub1.subName)}</span>` : ''}
+        <button class="btn-sub" onclick="editSub(${S.round},${m.p1})" title="Springer eintragen/ändern/entfernen">${sub1?'✎ Springer':'+ Springer'}</button>
+      </td>
+      <td colspan="2" class="text-muted" style="text-align:center" title="Siegpunkte = Durchschnitt der eigenen Spiele, abgerundet (wird laufend aktualisiert)">Freilos (+${PTS.bye} MP, +${byeVP(m.p1)} VP)
+        ${S.phase==='active' && !S.manualMode ? `<div class="mt1"><button class="btn btn-ghost btn-sm" onclick="playVsHouse()" title="Ein Orga-Mitglied ist frei: statt Freilos wird ein echtes Spiel gespielt (zählt normal, aber nicht für Buchholz)">⚔ Stattdessen gegen ${esc(houseName())} spielen</button></div>` : ''}</td>
+    </tr>`;
+  }
+
+  const setObj = m.setId ? getSet(m.setId) : null;
+  const res    = matchResult(m);
+  const p1col  = res==='p1'?'color:var(--green)' : res==='p2'?'color:var(--muted)':'';
+  const p2col  = res==='p2'?'color:var(--green)' : res==='p1'?'color:var(--muted)':'';
+  const vp1cls = res==='p1'?'vp-win':res==='p2'?'vp-loss':'';
+  const vp2cls = res==='p2'?'vp-win':res==='p1'?'vp-loss':'';
+  const sub1 = getSub(S.round, m.p1);
+  const sub2 = getSub(S.round, m.p2);
+  return `<tr ${m.isRematch?'style="background:rgba(230,126,34,.04)"':''}>
+    <td><span class="text-muted">${m.tableId!=null?'#'+m.tableId:'—'}</span></td>
+    ${sb?'':`<td>${setObj?`<span class="badge ${setObj.cls}">${setObj.name}</span>`:'—'}</td>`}
+    <td>
+      <strong class="pn1" style="${p1col}">${esc(p1?.name||'?')}</strong>${rankTag(m.p1)}
+      <span class="text-muted mp1"> (${pts(m.p1)}MP)</span>
+      ${m.isRematch?'<span class="rematch-flag" title="Wiederholungspaarung">⟳</span>':''}
+      ${sub1 ? `<span class="sub-badge" title="Springer">S: ${esc(sub1.subName)}</span>` : ''}
+      <button class="btn-sub" onclick="editSub(${S.round},${m.p1})" title="Springer eintragen/ändern/entfernen">${sub1?'✎':'+ S'}</button>
+      ${shTag(p1,'sh-line')}
+    </td>
+    <td>
+      <div class="vp-wrap">
+        <input type="number" min="0" max="999" inputmode="numeric" class="vp-input ${vp1cls}"
+               data-mid="${m.id}" data-side="vp1"
+               value="${m.vp1!==null?m.vp1:''}" placeholder="—">
+        <span class="vp-sep">:</span>
+        <input type="number" min="0" max="999" inputmode="numeric" class="vp-input ${vp2cls}"
+               data-mid="${m.id}" data-side="vp2"
+               value="${m.vp2!==null?m.vp2:''}" placeholder="—">
+      </div>
+    </td>
+    ${isHouse(m) ? `<td>
+      <strong class="pn2" style="${p2col}">${esc(houseName())}</strong>
+      <button class="btn-sub" onclick="renameHouse()" title="Namen des Springers ändern">✎</button>
+      <button class="btn-sub" onclick="houseToBye()" title="Doch Freilos statt Spiel">↩ Freilos</button>
+      <span class="sh-line">Springer · zählt nicht in der Tabelle</span>
+    </td>` : `<td>
+      <strong class="pn2" style="${p2col}">${esc(p2?.name||'?')}</strong>${rankTag(m.p2)}
+      <span class="text-muted mp2"> (${pts(m.p2)}MP)</span>
+      ${sub2 ? `<span class="sub-badge" title="Springer">S: ${esc(sub2.subName)}</span>` : ''}
+      <button class="btn-sub" onclick="editSub(${S.round},${m.p2})" title="Springer eintragen/ändern/entfernen">${sub2?'✎':'+ S'}</button>
+      ${shTag(p2,'sh-line')}
+    </td>`}
+  </tr>`;
+}
+
+// ── MANUAL PAIRING EDITOR ─────────────────────────────────────────────────────
+function openManualMode() {
+  const round = S.rounds[S.round-1];
+  if (!canReroll(round)) return;
+  S.manualBackup = deepCopy(round.pairings);
+  // the manual editor works with real players only → Springer game becomes a bye again (restored when closing)
+  round.pairings.forEach(m => { if (isHouse(m)) Object.assign(m, { p2: null, tableId: null, setId: null, vp1: null, vp2: null }); });
+  S.manualMode = true;
+  S.manualSel  = null;
+  S.tab = 'pairings';
+  render();
+}
+function closeManualMode() {
+  const round = S.rounds[S.round-1];
+  if (!round) return;
+  const inPairing = new Set();
+  round.pairings.forEach(m => { inPairing.add(m.p1); if (m.p2!==null) inPairing.add(m.p2); });
+  if (S.players.some(p => isActive(p) && !inPairing.has(p.id))) return; // not everyone paired
+  // Re-number and re-assign tables (manual changes may have altered pairings)
+  round.pairings.forEach(m => { m.isRematch = m.p2!==null && timesPlayedOutside(m.p1, m.p2, round) > 0; });
+  assignTables(round.pairings);
+  if (round.house) applyHouse(round, true);
+  S.manualMode = false; S.manualSel = null; S.manualBackup = null;
+  render();
+}
+function cancelManualMode() {
+  const round = S.rounds[S.round-1];
+  if (round && S.manualBackup) round.pairings = S.manualBackup;
+  S.manualMode = false; S.manualSel = null; S.manualBackup = null;
+  render();
+}
+// Meetings in rounds other than `round` (so a fresh manual pair is not flagged as its own rematch)
+function timesPlayedOutside(a, b, round) {
+  let n = 0;
+  S.rounds.forEach(r => { if (r === round) return; r.pairings.forEach(m => {
+    if ((m.p1===a && m.p2===b) || (m.p1===b && m.p2===a)) n++;
+  }); });
+  return n;
+}
+function manualSelectPlayer(pid) {
+  const round = S.rounds[S.round-1];
+  if (!round) return;
+  if (S.manualSel === null) {
+    S.manualSel = pid;
+  } else if (S.manualSel === pid) {
+    S.manualSel = null;
+  } else {
+    const sel = S.manualSel;
+    S.manualSel = null;
+    round.pairings.push({
+      id: `r${S.round}_m${Date.now()}_${sel}`,
+      p1: sel, p2: pid, tableId: null, setId: null, vp1: null, vp2: null,
+      isRematch: timesPlayedOutside(sel, pid, round) > 0,
+    });
+  }
+  render();
+}
+function manualSetBye(pid) {
+  const round = S.rounds[S.round-1];
+  if (!round) return;
+  if (round.pairings.some(m => m.p2===null)) return; // only one bye
+  S.manualSel = null;
+  round.pairings.push({
+    id: `r${S.round}_bye${Date.now()}`,
+    p1: pid, p2: null, tableId: null, setId: null, vp1: null, vp2: null, isRematch: false,
+  });
+  render();
+}
+function manualDissolve(matchId) {
+  const round = S.rounds[S.round-1];
+  if (!round) return;
+  round.pairings = round.pairings.filter(m => m.id !== matchId);
+  S.manualSel = null;
+  render();
+}
+function renderManualEditor(round) {
+  const inPairing = new Set();
+  round.pairings.forEach(m => { inPairing.add(m.p1); if (m.p2!==null) inPairing.add(m.p2); });
+  const available = activePlayers().filter(p => !inPairing.has(p.id));
+  const canClose  = available.length === 0;
+  const hasBye    = round.pairings.some(m => m.p2===null);
+
+  return `<div class="card">
+  <div class="flex items-center justify-between flex-wrap gap1" style="margin-bottom:.75rem">
+    <h2 style="margin:0;border:none;padding:0">✏ Manuelle Paarung – Runde ${round.num}</h2>
+    <div class="flex gap1">
+      <button class="btn btn-ghost btn-sm" onclick="cancelManualMode()" title="Alle manuellen Änderungen verwerfen">Abbrechen</button>
+      <button class="btn btn-gold btn-sm" onclick="closeManualMode()" ${canClose?'':'disabled'}
+        title="${canClose?'Paarung abschließen':'Noch nicht alle Spieler gepaart'}">✓ Fertig</button>
+    </div>
+  </div>
+  <div class="notice" style="margin-bottom:.75rem;font-size:.8rem">
+    Klicke zwei Spieler an, um sie zu pairen · × bei einer Paarung löst sie auf
+    ${available.length===1 && !hasBye ? ' · Letzter Spieler → Freilos vergeben' : ''}
+    ${available.length===0 ? ' · <strong style="color:var(--green)">Alle Spieler gepaart – Fertig klicken</strong>' : ''}
+  </div>
+
+  ${available.length > 0 ? `
+  <div style="margin-bottom:1rem">
+    <div class="text-muted mb1" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.6px">
+      Nicht gepaart (${available.length})
+      ${S.manualSel ? ' – zweiten Spieler anklicken zum Pairen' : ' – ersten Spieler anklicken'}
+    </div>
+    <div class="manual-available">
+      ${available.map(p => `
+        <div class="manual-player${S.manualSel===p.id?' selected':''}" onclick="manualSelectPlayer(${p.id})">
+          ${esc(p.name)} <span style="font-size:.75rem;color:var(--muted)">${pts(p.id)}MP</span>
+        </div>`).join('')}
+      ${available.length===1 && !hasBye ? `
+        <button class="btn btn-ghost btn-sm" style="margin-left:.25rem" onclick="manualSetBye(${available[0].id})">
+          Freilos für ${esc(available[0].name)}
+        </button>` : ''}
+    </div>
+  </div>` : ''}
+
+  <div>
+    <div class="text-muted mb1" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.6px">
+      Aktuelle Paarungen (${round.pairings.length})
+    </div>
+    ${round.pairings.length===0
+      ? '<div class="text-muted" style="padding:.5rem;font-style:italic">Noch keine Paarungen.</div>'
+      : `<div style="border:1px solid var(--border);border-radius:6px;overflow:hidden">
+          ${round.pairings.map(m => {
+            const p1 = getPlayer(m.p1), p2 = m.p2!==null ? getPlayer(m.p2) : null;
+            return `<div class="manual-pair-row">
+              <button class="btn-sub" onclick="manualDissolve('${m.id}')" title="Paarung auflösen" style="flex-shrink:0">×</button>
+              <span style="font-weight:600">${esc(p1?.name||'?')}</span>
+              ${p2
+                ? `<span class="manual-vs">vs</span>
+                   <span style="font-weight:600">${esc(p2.name)}</span>
+                   ${m.isRematch ? '<span class="rematch-flag" style="font-size:.72rem">⟳ Wiederhol.</span>' : ''}`
+                : `<span class="manual-vs">—</span><span class="text-muted" style="font-size:.8rem">Freilos</span>`}
+            </div>`;
+          }).join('')}
+        </div>`}
+  </div>
+</div>`;
+}
+
+// ── DROP / RE-ADD PLAYER ──────────────────────────────────────────────────────
+function regenerateCurrentRound(soft=false, keepIdeal=false) {
+  const old = S.rounds[S.round-1];
+  const savedIdeal = keepIdeal && old?.idealPairings ? deepCopy(old.idealPairings) : null;
+  S.rounds.pop(); S.round--;
+  generateRound(soft);
+  if (savedIdeal) S.rounds[S.round-1].idealPairings = savedIdeal;
+  if (old?.house) applyHouse(S.rounds[S.round-1], true);
+}
+
+function dropPlayer(pid) {
+  const pl = getPlayer(pid);
+  if (!pl || !isActive(pl) || S.phase !== 'active' || S.manualMode) return;
+  if (S.players.filter(isActive).length <= 2) {
+    alert('Es müssen mindestens 2 aktive Spieler im Turnier bleiben.'); return;
+  }
+  const round      = S.rounds[S.round - 1];
+  const notStarted = !!round && canReroll(round);
+  const complete   = !!round && roundComplete(round);
+  const ownMatch   = round?.pairings.find(m => m.p2!==null && (m.p1===pid || m.p2===pid));
+  const ownPlayed  = !!ownMatch && matchResult(ownMatch) !== null;
+
+  let msg = `${pl.name} aus dem Turnier entfernen?\n\n`;
+  if (notStarted)      msg += `In Runde ${S.round} wurden noch keine Ergebnisse eingetragen – die Paarungen dieser Runde werden ohne ${pl.name} neu ermittelt.`;
+  else if (complete)   msg += `Alle Ergebnisse bleiben erhalten. ${pl.name} wird ab Runde ${S.round+1} nicht mehr gepaart.`;
+  else if (ownPlayed)  msg += `Das Spiel von ${pl.name} in Runde ${S.round} ist bereits eingetragen und bleibt erhalten. Ab Runde ${S.round+1} wird ${pl.name} nicht mehr gepaart.`;
+  else if (isHouse(ownMatch)) msg += `Bisherige Ergebnisse bleiben erhalten. Das offene Spiel von ${pl.name} gegen ${houseName()} in Runde ${S.round} entfällt.`;
+  else                 msg += `Bisherige Ergebnisse bleiben erhalten. Das offene Spiel von ${pl.name} in Runde ${S.round} entfällt – der Gegner erhält ein Freilos (+${PTS.bye} MP).`;
+  if (!confirm(msg)) return;
+
+  // Springer entries that no longer apply (keep those of games that were played)
+  const keepUpTo = (complete || ownPlayed) ? S.round : S.round - 1;
+  S.substitutes = (S.substitutes || []).filter(s => !(s.playerId === pid && s.roundNum > keepUpTo));
+  pl.active = false;
+
+  if (notStarted) {
+    regenerateCurrentRound();   // fair re-pairing incl. bye to the weakest player
+  } else if (!complete && round) {
+    if (ownMatch && !ownPlayed && isHouse(ownMatch)) {
+      round.pairings = round.pairings.filter(m => m !== ownMatch);
+    } else if (ownMatch && !ownPlayed) {
+      const oppId = ownMatch.p1 === pid ? ownMatch.p2 : ownMatch.p1;
+      const idx = round.pairings.indexOf(ownMatch);
+      round.pairings[idx] = { id: ownMatch.id, p1: oppId, p2: null,
+        tableId: null, setId: null, vp1: null, vp2: null, isRematch: false };
+    }
+    round.pairings = round.pairings.filter(m => !(m.p1 === pid && m.p2 === null));
+  }
+  render();
+}
+
+function reactivatePlayer(pid) {
+  const pl = getPlayer(pid);
+  if (!pl || isActive(pl) || S.phase !== 'active' || S.manualMode) return;
+  const round = S.rounds[S.round - 1];
+  const notStarted = !!round && canReroll(round);
+  const needed = Math.floor((S.players.filter(isActive).length + 1) / 2);
+  if (S.tables.length < needed) { alert('Dafür reichen die Tische nicht aus.'); return; }
+  const msg = `${pl.name} wieder ins Turnier aufnehmen?\n\n` + (notStarted
+    ? `Die Paarungen für Runde ${S.round} werden neu ermittelt.`
+    : `${pl.name} wird ab Runde ${S.round+1} wieder gepaart.`);
+  if (!confirm(msg)) return;
+  pl.active = true;
+  if (notStarted) regenerateCurrentRound();
+  render();
+}
+
+// ── STANDINGS ─────────────────────────────────────────────────────────────────
+function renderStandings() {
+  const sorted = sortedPlayers();
+  const canEdit = S.phase === 'active' && !S.manualMode;
+  const sb = singleBoard();
+  const cols = sb ? 'grid-template-columns:36px 1fr 60px 60px 60px 70px 40px'
+                  : 'grid-template-columns:36px 1fr 60px 60px 60px 70px 80px 40px';
+  return `<div class="card">
+    <h2>Aktuelle Tabelle</h2>
+    <div class="rank-rule">Wertung: <b>1.</b> Match-Punkte (Sieg 3 · Unentschieden 1 · Freilos 3) → <b>2.</b> Siegpunkte → <b>3.</b> Buchholz Cut 1 · Freilos-VP = Ø der eigenen Spiele (abgerundet)</div>
+    <div style="overflow-x:auto"><div style="min-width:${sb?480:560}px">
+    <div class="stand-row hdr" style="${cols}">
+      <span>#</span><span>Spieler</span>
+      <span class="text-right">MP</span>
+      <span class="text-right">VP</span>
+      <span class="text-right" title="Buchholz Cut 1: Summe der Match-Punkte aller Gegner ohne den schwächsten. Maus über die Zahl zeigt die Rechnung.">Buchh.</span>
+      <span class="text-right">S/U/N</span>
+      ${sb?'':'<span class="text-right" title="Fire & Jade / Sand & Bone / City of Ash">F/S/C</span>'}
+      <span></span>
+    </div>
+    ${sorted.map((pl,i)=>{
+      const isDropped = !isActive(pl);
+      const p=pts(pl.id), vp=totalVP(pl.id), b=buchholz(pl.id), sc=setCounts(pl.id);
+      const {w,d,l}=wdl(pl.id);
+      const rankCls=isDropped?'text-muted':i===0?'rank1':i===1?'rank2':i===2?'rank3':'text-muted';
+      const hasSubs = (S.substitutes||[]).some(s=>s.playerId===pl.id);
+      let btn = '';
+      if (canEdit && !isDropped) btn = `<button class="btn-sub btn-drop" onclick="dropPlayer(${pl.id})" title="Spieler aus dem Turnier entfernen">✕</button>`;
+      if (canEdit && isDropped)  btn = `<button class="btn-sub" onclick="reactivatePlayer(${pl.id})" title="Spieler wieder ins Turnier aufnehmen">↺</button>`;
+      return `<div class="stand-row${isDropped?' dropped':''}" style="${cols}">
+        <span class="${rankCls} bold">${i+1}</span>
+        <span>${esc(pl.name)}${shTag(pl)}${isDropped?'<span class="badge b-dropped">ausgeschieden</span>':''}${hasSubs?'<span class="sub-badge" title="Hat Springer-Einsatz/-Einsätze">S</span>':''}</span>
+        <span class="text-right bold">${p}</span>
+        <span class="text-right" style="color:var(--gold2)">${vp}</span>
+        <span class="text-right text-muted" title="${buchholzTitle(pl.id)}" style="cursor:help">${b}</span>
+        <span class="text-right text-muted">${w}/${d}/${l}</span>
+        ${sb?'':`<span class="text-right text-muted">${sc.fire}/${sc.sand}/${sc.city}</span>`}
+        <span>${btn}</span>
+      </div>`;
+    }).join('')}
+    </div></div>
+    <div class="text-muted mt1" style="font-size:.75rem;padding:.25rem">
+      MP = Match-Punkte · VP = Siegpunkte · Buchh. = Buchholz Cut 1 (Summe der MP aller bisherigen Gegner ohne den schwächsten; ein Freilos gilt als Streichergebnis) · S = hatte Springer-Einsatz · ✕ = Spieler entfernen · ↺ = wieder aufnehmen
+    </div>
+  </div>`;
+}
+
+function renderSets() {
+  const sorted = sortedPlayers();
+  return `<div class="card">
+    <h2>Set-Verteilung</h2>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr>
+        <th>Spieler</th>
+        ${SETS.map(s=>`<th style="text-align:center"><span class="badge ${s.cls}">${s.name}</span></th>`).join('')}
+        <th style="text-align:center">Runden</th>
+      </tr></thead>
+      <tbody>
+        ${sorted.map(pl=>{
+          const sc=setCounts(pl.id);
+          const total=SETS.reduce((a,s)=>a+sc[s.id],0);
+          const max=Math.max(...SETS.map(s=>sc[s.id]));
+          return `<tr${isActive(pl)?'':' style="opacity:.5"'}>
+            <td>${esc(pl.name)}</td>
+            ${SETS.map(s=>`<td style="text-align:center;${sc[s.id]===max&&max>0?'color:var(--gold2)':''}">${sc[s.id]}</td>`).join('')}
+            <td style="text-align:center;color:var(--muted)">${total}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+
+function renderHistory() {
+  const past = S.rounds.slice(0,-1);
+  if (!past.length) return '<div class="notice">Noch keine abgeschlossenen Runden.</div>';
+  const sb = singleBoard();
+  return past.slice().reverse().map(round=>{
+    const editing = S.editRound === round.num;
+    return `
+    <div class="card">
+      <div class="flex items-center justify-between flex-wrap gap1" style="border-bottom:1px solid var(--border);padding-bottom:.5rem;margin-bottom:1rem">
+        <h2 style="margin:0;border:none;padding:0">Runde ${round.num}</h2>
+        <button class="btn ${editing?'btn-gold':'btn-ghost'} btn-sm" onclick="toggleEditRound(${round.num})"
+          title="Tippfehler in den Siegpunkten dieser Runde korrigieren">${editing?'✓ Fertig':'✎ Ergebnisse korrigieren'}</button>
+      </div>
+      ${editing?`<div class="notice warn" style="font-size:.8rem">Korrekturen ändern Tabelle, Buchholz und Set-Statistik sofort. Bereits erstellte Paarungen späterer Runden bleiben unverändert.</div>`:''}
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr>
+          <th style="width:56px">Tisch</th>${sb?'':'<th style="width:120px">Set</th>'}
+          <th>Spieler 1</th><th style="text-align:center;width:${editing?130:90}px">SP</th><th>Spieler 2</th>
+        </tr></thead>
+        <tbody>${sortForDisplay(round.pairings).map(m=>{
+          const p1=getPlayer(m.p1), p2=m.p2!==null?getPlayer(m.p2):null;
+          const setObj=m.setId?getSet(m.setId):null;
+          const res=matchResult(m);
+          const sub1=getSub(round.num,m.p1);
+          const sub2=m.p2!==null?getSub(round.num,m.p2):null;
+          if (!p2) return `<tr>
+            ${sb?'<td><span class="badge b-bye">Freilos</span></td>':'<td>—</td><td><span class="badge b-bye">Freilos</span></td>'}
+            <td>${esc(p1?.name||'?')}${sub1?`<span class="sub-badge">S: ${esc(sub1.subName)}</span>`:''}</td>
+            <td colspan="2" class="text-muted" style="text-align:center">Freilos (+${PTS.bye} MP, +${byeVP(m.p1)} VP)</td></tr>`;
+          const score = editing
+            ? `<div class="vp-wrap">
+                 <input type="number" min="0" max="999" inputmode="numeric" class="vp-input" data-round="${round.num}" data-mid="${m.id}" data-side="vp1" value="${m.vp1??''}">
+                 <span class="vp-sep">:</span>
+                 <input type="number" min="0" max="999" inputmode="numeric" class="vp-input" data-round="${round.num}" data-mid="${m.id}" data-side="vp2" value="${m.vp2??''}">
+               </div>`
+            : ((m.vp1!==null&&m.vp2!==null) ? `${m.vp1} : ${m.vp2}` : '—');
+          const p1col = res==='p1'?'color:var(--green)':res==='p2'?'color:var(--muted)':'';
+          const p2col = res==='p2'?'color:var(--green)':res==='p1'?'color:var(--muted)':'';
+          return `<tr>
+            <td class="text-muted">${m.tableId!=null?'#'+m.tableId:'—'}</td>
+            ${sb?'':`<td>${setObj?`<span class="badge ${setObj.cls}">${setObj.name}</span>`:'—'}</td>`}
+            <td>
+              <strong style="${p1col}">${esc(p1?.name||'?')}</strong>
+              ${m.isRematch?'<span class="rematch-flag"> ⟳</span>':''}
+              ${sub1?`<span class="sub-badge">S: ${esc(sub1.subName)}</span>`:''}
+            </td>
+            <td style="text-align:center;font-weight:700">${score}</td>
+            <td>
+              <strong style="${p2col}">${esc(p2?.name||'?')}</strong>
+              ${sub2?`<span class="sub-badge">S: ${esc(sub2.subName)}</span>`:''}
+            </td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+      </div>
+    </div>`;}).join('');
+}
+function toggleEditRound(num) { S.editRound = S.editRound === num ? null : num; render(); }
+
+// ── DONE ──────────────────────────────────────────────────────────────────────
+function renderDone() {
+  const sorted = sortedPlayers();
+  const sb = singleBoard();
+  const cols = sb ? 'grid-template-columns:36px 1fr 60px 60px 60px 70px' : '';
+  const medals = ['🥇','🥈','🥉'];
+  return `
+<div class="card" style="text-align:center;padding:2rem">
+  <div style="font-size:2.5rem">🏆</div>
+  <div class="text-gold bold" style="font-size:1.4rem;margin-top:.5rem">Turnier beendet!</div>
+  ${S.name?`<div class="text-muted mt1">${esc(S.name)}</div>`:''}
+  <div class="text-muted mt1">${S.rounds.length} Runden · ${S.players.length} Spieler</div>
+</div>
+<div class="card">
+  <h2>Endstand</h2>
+  <div class="rank-rule">Wertung: <b>1.</b> Match-Punkte → <b>2.</b> Siegpunkte → <b>3.</b> Buchholz Cut 1</div>
+  <div style="overflow-x:auto"><div style="min-width:520px">
+  <div class="stand-row hdr" style="${cols}">
+    <span>#</span><span>Spieler</span>
+    <span class="text-right">MP</span>
+    <span class="text-right">VP</span>
+    <span class="text-right" title="Buchholz Cut 1: Summe der Match-Punkte aller Gegner ohne den schwächsten. Maus über die Zahl zeigt die Rechnung.">Buchh.</span>
+    <span class="text-right">S/U/N</span>
+    ${sb?'':'<span class="text-right">F/S/C</span>'}
+  </div>
+  ${sorted.map((pl,i)=>{
+    const p=pts(pl.id), vp=totalVP(pl.id), b=buchholz(pl.id), sc=setCounts(pl.id);
+    const {w,d,l}=wdl(pl.id);
+    const rankCls=i===0?'rank1':i===1?'rank2':i===2?'rank3':'text-muted';
+    const bg = i<3 ? `background:rgba(${i===0?'255,215,0':i===1?'192,192,192':'205,127,50'},.04)` : '';
+    return `<div class="stand-row${isActive(pl)?'':' dropped'}" style="${bg};${cols}">
+      <span class="${rankCls} bold">${i<3?medals[i]:i+1}</span>
+      <span class="bold">${paintMark(pl.id)}${esc(pl.name)}${shTag(pl)}${isActive(pl)?'':'<span class="badge b-dropped">ausgeschieden</span>'}</span>
+      <span class="text-right bold">${p}</span>
+      <span class="text-right" style="color:var(--gold2)">${vp}</span>
+      <span class="text-right text-muted" title="${buchholzTitle(pl.id)}" style="cursor:help">${b}</span>
+      <span class="text-right text-muted">${w}/${d}/${l}</span>
+      ${sb?'':`<span class="text-right text-muted">${sc.fire}/${sc.sand}/${sc.city}</span>`}
+    </div>`;
+  }).join('')}
+  </div></div>
+</div>
+${paintWinnersHTML()}
+<div style="text-align:center;margin:1rem 0 1.25rem;display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+  <button class="btn btn-gold" onclick="exportResults()">📄 Ergebnisse exportieren</button>
+  <button class="btn btn-ghost" onclick="saveSnapshot()">💾 Protokoll speichern</button>
+  <button class="btn btn-ghost" onclick="reopenTournament()" title="Versehentlich beendet? Zurück zur letzten Runde">↩ Zurück zum Turnier</button>
+  <button class="btn btn-ghost" onclick="confirmNewTournament()">Neues Turnier</button>
+</div>
+${renderPaint()}`;
+}
+function paintWinnersHTML() {
+  const pl = paintPlaces();
+  const ids = Object.keys(pl).map(Number).sort((a, b) => pl[a] - pl[b]);
+  if (!ids.length) return '';
+  const icon = p => p === 1 ? '🥇' : p === 2 ? '🥈' : '🥉';
+  return `<div class="card paint-winners"><h2>🖌️ Best Painted</h2>
+    <div class="flex gap2 flex-wrap">${ids.map(id => `<div class="paint-win"><span style="font-size:1.6rem">${icon(pl[id])}</span>
+      <div><div class="text-muted">${pl[id]}. Platz</div><div class="bold">${esc(getPlayer(id).name)}</div>
+      ${shOf(getPlayer(id)) ? `<div class="text-muted" style="font-size:.8rem">${esc(shOf(getPlayer(id)))}</div>` : ''}</div></div>`).join('')}</div></div>`;
+}
+
+// ── BEST PAINTED ──────────────────────────────────────────────────────────────
+// Die Abstimmung läuft offline. Hier werden nur die Plätze 1–3 eingetragen; markiert werden sie
+// in Tabelle und Anzeigetafel erst, wenn das Turnier beendet ist.
+function freshPaint() { return { places: [null, null, null] }; }
+function paint() {
+  if (!S.paint || typeof S.paint !== 'object') S.paint = freshPaint();
+  if (!Array.isArray(S.paint.places)) {          // older saves (with voting): keep a manual result if there was one
+    const m = Array.isArray(S.paint.manual) ? S.paint.manual : [];
+    S.paint = { places: [0, 1, 2].map(k => m[k] ?? null) };
+  }
+  return S.paint;
+}
+function paintPlaces() {
+  const r = {};
+  paint().places.forEach((pid, k) => { if (pid != null && pid !== HOUSE && getPlayer(pid) && !(pid in r)) r[pid] = k + 1; });
+  return r;
+}
+const PAINT_ICON = ['🥇', '🥈', '🥉'];
+function paintMark(pid) {
+  if (S.phase !== 'done') return '';
+  const p = paintPlaces()[pid];
+  return p ? `<span class="paint-mark" title="Best Painted ${p}. Platz">🖌️${p}</span>` : '';
+}
+function setPaintPlace(k, val) {
+  const P = paint(), pid = val === '' ? null : Number(val);
+  if (pid != null) P.places = P.places.map(x => x === pid ? null : x);   // one player, one place
+  P.places[k] = pid;
+  render();
+}
+function clearPaint() { if (confirm('Best-Painted-Eintrag löschen?')) { S.paint = freshPaint(); render(); } }
+function renderPaint() {
+  const P = paint();
+  const players = S.players.filter(p => p.name).slice().sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  const sel = k => `<select onchange="setPaintPlace(${k}, this.value)">
+      <option value="">— niemand —</option>
+      ${players.map(p => `<option value="${p.id}" ${P.places[k] === p.id ? 'selected' : ''}>${esc(p.name)}${shOf(p) ? ' – ' + esc(shOf(p)) : ''}</option>`).join('')}
+    </select>`;
+  const any = P.places.some(x => x != null);
+  return `<div class="card">
+    <h2>🖌️ Best Painted – Ergebnis eintragen</h2>
+    <div class="paint-pick">
+      ${[0, 1, 2].map(k => `<label>${PAINT_ICON[k]} ${k + 1}. Platz ${sel(k)}</label>`).join('')}
+    </div>
+    <div class="flex gap1 items-center flex-wrap mt2">
+      <span class="text-muted" style="font-size:.82rem;flex:1">Die Abstimmung läuft offline. ${S.phase === 'done'
+        ? 'Die Plätze sind in Endstand und Anzeigetafel markiert.'
+        : 'Die Markierung 🖌️ erscheint in Tabelle und Anzeigetafel erst, wenn das Turnier beendet ist.'}</span>
+      ${any ? '<button class="btn btn-ghost btn-sm" onclick="clearPaint()">Eintrag löschen</button>' : ''}
+    </div>
+  </div>`;
+}
+function paintFileData() {
+  return { places: paint().places.map(id => id == null ? null : (getPlayer(id)?.name || null)) };
+}
+function paintFromFile(d, nameToId) {
+  const P = freshPaint();
+  if (!d || typeof d !== 'object') return P;
+  const src = Array.isArray(d.places) ? d.places : Array.isArray(d.manual) ? d.manual : [];
+  P.places = [0, 1, 2].map(k => { const id = src[k] == null ? undefined : nameToId[String(src[k]).trim()]; return id === undefined ? null : id; });
+  return P;
+}
+
+// ── RUNDEN-TIMER ──────────────────────────────────────────────────────────────
+// The countdown is stored as an absolute end time (endsAt), so it survives a reload and the
+// projector page can count on its own. Sounds are scheduled in advance on the Web-Audio clock:
+// they play on time even if the browser slows down timers of a hidden/background window.
+function freshTimer() {
+  return { minutes: 90, warn: 15, endsAt: null, left: null, round: 0, warnDone: false, endDone: false };
+}
+function T() { if (!S.timer || typeof S.timer !== 'object') S.timer = freshTimer(); return S.timer; }
+function timerState() {
+  const t = T();
+  if (t.endsAt != null) return timerRemaining() > 0 ? 'running' : 'over';
+  if (t.left != null) return 'paused';
+  return 'idle';
+}
+function timerRemaining() {
+  const t = T();
+  if (t.endsAt != null) return t.endsAt - Date.now();
+  if (t.left != null) return t.left;
+  return t.minutes * 60000;
+}
+function warnMs() { const t = T(); return t.warn > 0 && t.warn < t.minutes + 600 ? t.warn * 60000 : 0; }
+function fmtClock(ms) {
+  const neg = ms < 0;
+  const s = neg ? Math.floor(-ms / 1000) : Math.ceil(ms / 1000);
+  const m = Math.floor(s / 60), sec = s % 60;
+  return (neg ? '+' : '') + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+}
+function clockTime(ts) { return new Date(ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }
+
+// ── actions ──
+function timerStart() {
+  const t = T(), now = Date.now();
+  if (t.endsAt != null) return;
+  if (t.left != null) { t.endsAt = now + t.left; t.left = null; }
+  else {
+    t.endsAt = now + t.minutes * 60000;
+    t.round = S.round; t.endDone = false;
+    t.warnDone = warnMs() === 0 || warnMs() >= t.minutes * 60000;   // no reminder if it would come at the start
+  }
+  unlockAudio();
+  timerChanged();
+}
+function timerPause() {
+  const t = T();
+  if (t.endsAt == null) return;
+  const left = t.endsAt - Date.now();
+  if (left <= 0) return;
+  t.left = left; t.endsAt = null;
+  timerChanged();
+}
+function timerReset(ask = true) {
+  const t = T(), st = timerState();
+  if (ask && (st === 'running' || st === 'paused') && !confirm('Rundentimer zurücksetzen?')) return;
+  timerClear();
+  timerChanged();
+}
+function timerClear() {           // stop + reset (keeps the configured duration)
+  const t = T();
+  t.endsAt = null; t.left = null; t.warnDone = false; t.endDone = false; t.round = S.round;
+  cancelSounds();
+}
+function timerAdjust(min) {
+  const t = T(), d = min * 60000;
+  if (t.endsAt != null) t.endsAt = Math.max(Date.now(), t.endsAt + d);
+  else if (t.left != null) t.left = Math.max(1000, t.left + d);
+  else return;
+  const rem = timerRemaining();
+  if (rem > warnMs()) t.warnDone = warnMs() === 0;
+  if (rem > 0) t.endDone = false;
+  timerChanged();
+}
+function setTimerMinutes(v) {
+  const n = Math.round(Number(String(v).replace(',', '.')));
+  if (n >= 1 && n <= 600) T().minutes = n;
+  render();
+}
+function setTimerWarn(v) {
+  const n = Math.round(Number(String(v).replace(',', '.')));
+  if (n >= 0 && n <= 600) T().warn = n;
+  const t = T();
+  if (timerState() === 'running' || timerState() === 'paused') t.warnDone = warnMs() === 0 || timerRemaining() <= warnMs();
+  timerChanged();
+}
+function setTimerPref(k, v) { PREFS[k] = v; savePrefs(); scheduleSounds(); render(); }
+function toggleTimerSettings() { timerSetOpen = !timerSetOpen; render(); }
+let timerSetOpen = false;
+function timerChanged() { scheduleSounds(); render(); }
+
+// ── audio ──
+let AC = null, soundSched = [], schedFlags = { warn: false, end: false }, lastSched = 0;
+function soundOn() { return PREFS.sound !== false; }
+function volume() { const v = Number(PREFS.vol); return isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.8; }
+function audioCtx() {
+  if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { AC = new C(); } catch(e) { return null; } }
+  return AC;
+}
+function audioReady() { return !!AC && AC.state === 'running'; }
+function unlockAudio() {
+  const c = audioCtx();
+  if (!c) return;
+  const ready = () => { if (!schedFlags.warn && !schedFlags.end) scheduleSounds(); updateTimerUI(true); };
+  if (c.state === 'running') ready();          // some browsers start the engine right away on a click
+  else c.resume().then(ready).catch(() => {});
+}
+// One bell/gong strike: a few inharmonic partials with exponential decay
+function strike(c, out, t, f, dur, amp, partials) {
+  partials.forEach(([ratio, a, d]) => {
+    [0, 1.5].forEach(detune => {                 // two slightly detuned oscillators → natural beating
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = f * ratio + detune;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(amp * a / 2, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur * d);
+      o.connect(g); g.connect(out);
+      o.start(t); o.stop(t + dur * d + 0.05);
+    });
+  });
+}
+const BELL = [[1, 1, 1], [2.76, .45, .55], [5.4, .22, .35], [8.93, .1, .22]];
+// Reminder – choice of signals
+const WARN_SOUNDS = {
+  chime:   { name: 'Dreiklang (2×)' },
+  dingdong:{ name: 'Ding-Dong (Durchsage)' },
+  bells:   { name: 'Glockenspiel (aufsteigend)' },
+  horn:    { name: 'Hornruf' },
+  ring:    { name: 'Ringglocke (kurz)' },
+};
+function warnSoundId() { return WARN_SOUNDS[PREFS.warnSig] ? PREFS.warnSig : 'chime'; }
+function warnSound(c, t) {
+  const out = c.createGain(); out.connect(c.destination);
+  const id = warnSoundId();
+  if (id === 'dingdong') {
+    out.gain.value = volume() * 0.6;
+    [[784, 0], [622.3, .7], [784, 2.0], [622.3, 2.7]].forEach(([f, dt]) => strike(c, out, t + dt, f, 2.6, 1, BELL));
+  } else if (id === 'bells') {
+    out.gain.value = volume() * 0.4;
+    [[392, 0], [523.3, .45], [659.3, .9], [784, 1.35]].forEach(([f, dt]) => strike(c, out, t + dt, f, 2.6, 1, CHURCH));
+  } else if (id === 'horn') {
+    out.gain.value = volume() * 0.35;
+    [[392, 0, .9], [523.3, 1.1, .5], [392, 1.75, 1.2]].forEach(([f, dt, len]) => brass(c, out, t + dt, f, len, 1));
+  } else if (id === 'ring') {
+    out.gain.value = volume() * 0.5;
+    [0, .13, .26].forEach(dt => strike(c, out, t + dt, 1180, .9, 1, RING));
+  } else {
+    out.gain.value = volume() * 0.55;
+    [[659.3, 0], [523.3, .55], [784, 1.1], [659.3, 2.4], [523.3, 2.95], [784, 3.5]]
+      .forEach(([f, dt]) => strike(c, out, t + dt, f, 2.2, 1, BELL));
+  }
+  return out;
+}
+// End signal – three choices (all in the range normal laptop/beamer speakers reproduce well)
+const END_SOUNDS = {
+  ring:    { name: 'Ringglocke (Boxkampf)',     dur: 3.0 },
+  bells:   { name: 'Glockenspiel (absteigend)', dur: 5.5 },
+  fanfare: { name: 'Fanfare',                   dur: 3.6 },
+};
+const CHURCH = [[.5, .3, 1], [1, 1, .85], [1.19, .45, .6], [1.5, .3, .5], [2, .55, .45], [2.52, .2, .3], [3, .22, .25], [4.07, .1, .18]];
+const RING = [[1, 1, 1], [1.59, .6, .8], [2.41, .45, .6], [3.32, .25, .45]];
+function endSoundId() { return END_SOUNDS[PREFS.endSig] ? PREFS.endSig : 'ring'; }
+// brass-like tone: two detuned sawtooth waves through a low-pass filter
+function brass(c, out, t, f, len, amp) {
+  const flt = c.createBiquadFilter(); flt.type = 'lowpass'; flt.Q.value = 1;
+  flt.frequency.setValueAtTime(800, t); flt.frequency.linearRampToValueAtTime(3200, t + .06); flt.frequency.linearRampToValueAtTime(2000, t + len);
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + .04);
+  g.gain.setValueAtTime(amp * .85, t + Math.max(.05, len - .08)); g.gain.linearRampToValueAtTime(0, t + len + .05);
+  flt.connect(g); g.connect(out);
+  [-4, 4].forEach(dt => { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt;
+    o.connect(flt); o.start(t); o.stop(t + len + .1); });
+}
+function endSound(c, t) {
+  const out = c.createGain(); out.connect(c.destination);
+  const id = endSoundId();
+  if (id === 'fanfare') {
+    out.gain.value = volume() * 0.22;
+    [[392, 0, .16], [392, .2, .16], [392, .4, .16], [523.3, .6, .55], [392, 1.25, .2], [523.3, 1.5, 1.6]]
+      .forEach(([f, dt, len]) => brass(c, out, t + dt, f, len, 1));
+    [659.3, 784].forEach(f => brass(c, out, t + 1.5, f, 1.6, .7));          // final chord C–E–G
+  } else if (id === 'ring') {
+    out.gain.value = volume() * 0.5;
+    [0, .9, 1.8].forEach(g => [0, .13, .26, .39, .52].forEach(dt => strike(c, out, t + g + dt, 1180, .9, 1, RING)));
+  } else {
+    out.gain.value = volume() * 0.3;
+    [[784, 0], [659.3, .6], [523.3, 1.2], [392, 1.8], [523.3, 3.0], [392, 3.0]]
+      .forEach(([f, dt]) => strike(c, out, t + dt, f, 3.2, 1, CHURCH));
+  }
+  return out;
+}
+function cancelSounds() {
+  soundSched.forEach(g => { try { g.disconnect(); } catch(e) {} });
+  soundSched = []; schedFlags = { warn: false, end: false };
+}
+function scheduleSounds() {
+  cancelSounds();
+  lastSched = Date.now();
+  const t = T();
+  if (S.phase !== 'active' || t.endsAt == null || !soundOn() || !audioReady()) return;
+  const now = Date.now(), base = AC.currentTime;
+  const warnAt = t.endsAt - warnMs();
+  if (warnMs() && !t.warnDone && warnAt > now + 50) { soundSched.push(warnSound(AC, base + (warnAt - now) / 1000)); schedFlags.warn = true; }
+  if (!t.endDone && t.endsAt > now + 50) { soundSched.push(endSound(AC, base + (t.endsAt - now) / 1000)); schedFlags.end = true; }
+}
+function testWarn() { unlockAudio(); const c = audioCtx(); if (c) c.resume().then(() => warnSound(c, c.currentTime + .05)).catch(() => {}); }
+function testEnd()  { unlockAudio(); const c = audioCtx(); if (c) c.resume().then(() => endSound(c, c.currentTime + .05)).catch(() => {}); }
+
+// ── tick (4× per second): update the clock and fire reminder/end exactly once ──
+let timerUiKey = '';
+function timerTick() {
+  const t = T();
+  if (S.phase !== 'active') { if (document.title !== baseTitle) document.title = baseTitle; return; }
+  if (t.endsAt != null) {
+    const rem = t.endsAt - Date.now();
+    let changed = false;
+    if (!t.warnDone && warnMs() && rem <= warnMs()) {
+      t.warnDone = true; changed = true;
+      const late = warnMs() - rem;
+      // never play a reminder that is long overdue (e.g. after reload)
+      if (late < 60000 && !schedFlags.warn && soundOn() && audioReady()) warnSound(AC, AC.currentTime + .05);
+    }
+    if (!t.endDone && rem <= 0) {
+      t.endDone = true; t.warnDone = true; changed = true;
+      if (-rem < 60000 && !schedFlags.end && soundOn() && audioReady()) endSound(AC, AC.currentTime + .05);
+    }
+    if (changed) saveToStorage();
+    // keep the audio clock in step with the wall clock (re-plan once a minute while nothing is about to sound)
+    const now = Date.now(), quiet = x => x - now > 10000 || now - x > 15000;
+    if (now - lastSched > 60000 && quiet(t.endsAt - warnMs()) && quiet(t.endsAt)) scheduleSounds();
+  }
+  updateTimerUI();
+}
+const baseTitle = typeof document !== 'undefined' && document.title ? document.title : 'Spearhead Turnier';
+function timerCls() {
+  const st = timerState(), rem = timerRemaining();
+  if (st === 'over') return 'tm-over';
+  if (st === 'idle') return 'tm-idle';
+  return (warnMs() && rem <= warnMs() ? 'tm-warn ' : '') + (st === 'paused' ? 'tm-paused' : 'tm-run');
+}
+function timerInfo() {
+  const t = T(), st = timerState();
+  const warn = warnMs() ? `Erinnerung ${t.warn} min vor Schluss` : 'ohne Erinnerung';
+  if (st === 'idle') return `Rundenzeit ${t.minutes} min · ${warn}`;
+  if (st === 'paused') return `⏸ Pausiert · ${warn}`;
+  if (st === 'over') return `🔔 Zeit abgelaufen (Ende ${clockTime(t.endsAt)} Uhr)`;
+  return `Ende um ${clockTime(t.endsAt)} Uhr · ${warn}`;
+}
+function updateTimerUI(force) {
+  const st = timerState();
+  const clock = document.getElementById('timer-clock');
+  if (clock) {
+    clock.textContent = fmtClock(timerRemaining());
+    const box = document.getElementById('timer-bar');
+    if (box) box.className = 'timer-bar ' + timerCls();
+    const info = document.getElementById('timer-info'); if (info) info.textContent = timerInfo();
+    const mute = document.getElementById('timer-mute');
+    if (mute) mute.style.display = (st === 'running' || st === 'over') && soundOn() && !audioReady() ? '' : 'none';
+    const key = st + (soundOn() ? 1 : 0);
+    if (force || key !== timerUiKey) { timerUiKey = key; const b = document.getElementById('timer-btns'); if (b) b.innerHTML = timerBtnsHTML(); }
+  }
+  document.title = st === 'idle' ? baseTitle : `${st === 'over' ? '🔔' : st === 'paused' ? '⏸' : '⏱'} ${fmtClock(timerRemaining())} · ${baseTitle}`;
+}
+function timerBtnsHTML() {
+  const st = timerState();
+  if (st === 'idle') return `<button class="btn btn-gold" onclick="timerStart()" title="Countdown für diese Runde starten">▶ Start</button>`;
+  const adj = `<button class="btn btn-ghost btn-sm" onclick="timerAdjust(-1)" title="1 Minute abziehen">−1</button>
+    <button class="btn btn-ghost btn-sm" onclick="timerAdjust(1)" title="1 Minute dazugeben">+1</button>
+    <button class="btn btn-ghost btn-sm" onclick="timerAdjust(5)" title="5 Minuten dazugeben">+5</button>`;
+  const main = st === 'running' ? `<button class="btn btn-ghost" onclick="timerPause()">⏸ Pause</button>`
+    : st === 'paused' ? `<button class="btn btn-gold" onclick="timerStart()">▶ Weiter</button>` : '';
+  return main + adj + `<button class="btn btn-ghost btn-sm" onclick="timerReset()" title="Timer zurücksetzen">⟲</button>`;
+}
+function timerSettingsHTML() {
+  const t = T();
+  return `
+  <div class="timer-set">
+    <label>Spieldauer <input type="number" min="1" max="600" value="${t.minutes}" onchange="setTimerMinutes(this.value)"> min</label>
+    <label>Erinnerung <input type="number" min="0" max="600" value="${t.warn}" onchange="setTimerWarn(this.value)"> min vor Schluss <span class="text-muted">(0 = aus)</span></label>
+    <label><input type="checkbox" ${soundOn() ? 'checked' : ''} onchange="setTimerPref('sound', this.checked)"> Ton</label>
+    <label>Erinnerungssignal <select style="width:auto;padding:.3rem .4rem" onchange="setTimerPref('warnSig', this.value)">
+      ${Object.entries(WARN_SOUNDS).map(([k, s]) => `<option value="${k}" ${warnSoundId() === k ? 'selected' : ''}>${s.name}</option>`).join('')}</select></label>
+    <label>Endsignal <select style="width:auto;padding:.3rem .4rem" onchange="setTimerPref('endSig', this.value)">
+      ${Object.entries(END_SOUNDS).map(([k, s]) => `<option value="${k}" ${endSoundId() === k ? 'selected' : ''}>${s.name}</option>`).join('')}</select></label>
+    <label>Lautstärke <input type="range" min="0" max="1" step="0.05" value="${volume()}" onchange="setTimerPref('vol', Number(this.value))"></label>
+    <span class="flex gap1">
+      <button class="btn btn-ghost btn-sm" onclick="testWarn()">🔔 Test Erinnerung</button>
+      <button class="btn btn-ghost btn-sm" onclick="testEnd()">🔔 Test Endsignal</button>
+    </span>
+  </div>
+  ${S.phase === 'active' && timerState() !== 'idle' ? '<div class="text-muted" style="font-size:.78rem;margin-top:.35rem">Eine geänderte Spieldauer gilt ab dem nächsten Start – für die laufende Runde −1/+1/+5 benutzen.</div>' : ''}`;
+}
+function timerBarHTML() {
+  timerUiKey = '';
+  return `
+<div class="timer-bar ${timerCls()}" id="timer-bar">
+  <div class="timer-clock" id="timer-clock">${fmtClock(timerRemaining())}</div>
+  <div class="timer-mid">
+    <div class="timer-title">⏱ Rundentimer · Runde ${S.round}</div>
+    <div class="timer-info" id="timer-info">${esc(timerInfo())}</div>
+    <button class="timer-mute" id="timer-mute" style="display:none" onclick="unlockAudio()">🔇 Ton aus – zum Aktivieren hier klicken</button>
+  </div>
+  <div class="timer-btns flex gap1 flex-wrap items-center" id="timer-btns">${timerBtnsHTML()}</div>
+  <button class="btn btn-ghost btn-sm" onclick="toggleTimerSettings()" title="Timer-Einstellungen">⚙</button>
+  ${timerSetOpen ? `<div class="timer-set-wrap">${timerSettingsHTML()}</div>` : ''}
+</div>`;
+}
+function timerFileData() { return { minutes: T().minutes, warn: T().warn }; }
+function timerFromFile(d) {
+  const t = freshTimer();
+  if (d && typeof d === 'object') {
+    const m = Math.round(Number(d.minutes)), w = Math.round(Number(d.warn));
+    if (m >= 1 && m <= 600) t.minutes = m;
+    if (w >= 0 && w <= 600) t.warn = w;
+  }
+  return t;
+}
+function timerView() {
+  const t = T();
+  return { minutes: t.minutes, warn: t.warn, endsAt: t.endsAt, left: t.left, round: t.round || S.round };
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+  // the browser only allows sound after a click/key press on the page
+  document.addEventListener('pointerdown', () => { if (!audioReady()) unlockAudio(); }, true);
+  document.addEventListener('keydown', () => { if (!audioReady()) unlockAudio(); }, true);
+}
+setInterval(timerTick, 250);
+
+// ── PAIRING GENERATION ────────────────────────────────────────────────────────
+function generateRound(soft=false) {
+  S.round++;
+  const pairings = S.round === 1 ? makeRandomPairings() : makeSwissPairings(soft);
+  assignTables(pairings);
+  S.rounds.push({num:S.round, pairings, idealPairings: deepCopy(pairings)});
+}
+
+function rerollSoft() {
+  const round = S.rounds[S.round-1];
+  if (!canReroll(round) || S.manualMode) return;
+  const before = pairSignature(round.pairings);
+  let changed = false;
+  for (let attempt = 0; attempt < 8 && !changed; attempt++) {
+    regenerateCurrentRound(true, true);
+    changed = pairSignature(S.rounds[S.round-1].pairings) !== before;
+  }
+  if (!changed) flash('Innerhalb der erlaubten Toleranz gibt es keine andere sinnvolle Paarung – die Paarung bleibt unverändert.', 'warn');
+  render();
+}
+
+function resetToIdeal() {
+  const round = S.rounds[S.round-1];
+  if (!round?.idealPairings || !canReroll(round)) return;
+  round.pairings = deepCopy(round.idealPairings);
+  if (round.house) applyHouse(round, true);
+  render();
+}
+
+function shuffled(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function toPairings(matched, byePlayer) {
+  const ps = matched.map(([a,b], i) => ({
+    id: `r${S.round}_${i}`, p1: a, p2: b,
+    tableId: null, setId: null, vp1: null, vp2: null, isRematch: hasPlayed(a, b),
+  }));
+  if (byePlayer) ps.push({
+    id: `r${S.round}_bye`, p1: byePlayer.id, p2: null,
+    tableId: null, setId: null, vp1: null, vp2: null, isRematch: false,
+  });
+  return ps;
+}
+
+// Round 1: completely random.
+function makeRandomPairings() {
+  const players = shuffled(activePlayers());
+  const bye  = players.length % 2 ? pickByePlayer(players, true) : null;   // round 1: random
+  const rest = players.filter(p => p !== bye);
+  const matched = [];
+  for (let i = 0; i + 1 < rest.length; i += 2) matched.push([rest[i].id, rest[i+1].id]);
+  return toPairings(matched, bye);
+}
+
+// Round 2+: Swiss. Finds the globally best pairing (exact, no heuristics):
+//   1. avoid rematches  2. stay within the same point group  3. stay close in the table.
+// soft=true ("Mischen"): random within a point group, as long as the rank gap ≤ SOFT_TOLERANCE.
+function makeSwissPairings(soft=false) {
+  const ranked = activePlayers();
+  const bye  = ranked.length % 2 ? pickByePlayer(ranked) : null;
+  const pool = ranked.filter(p => p !== bye);
+  const rank = {}; ranked.forEach((p,i) => rank[p.id] = i);
+  const mp   = {}; pool.forEach(p => mp[p.id] = pts(p.id));
+  const n = pool.length;
+  const cost = [];
+  for (let i = 0; i < n; i++) {
+    cost.push(new Array(n).fill(0));
+    for (let j = 0; j < n; j++) {
+      if (i === j) continue;
+      const a = pool[i].id, b = pool[j].id;
+      const dmp = mp[a] - mp[b];
+      const dr  = Math.abs(rank[a] - rank[b]);
+      let c = Math.min(timesPlayed(a, b), 4) * COST_REMATCH + Math.min(dmp * dmp, 900) * COST_GROUP;
+      if (soft) c += Math.max(0, dr - SOFT_TOLERANCE) ** 2 * SOFT_PENALTY;
+      else      c += dr * dr;
+      cost[i][j] = c;
+    }
+  }
+  if (soft) {   // symmetric random noise (0–9) → random choice among equally good pairings
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const noise = Math.floor(Math.random() * 10);
+      cost[i][j] += noise; cost[j][i] += noise;
+    }
+  }
+  const matched = minCostPerfectMatching(cost).map(([i,j]) => [pool[i].id, pool[j].id]);
+  return toPairings(matched, bye);
+}
+
+// Exact minimum-cost perfect matching on a complete graph (even n), via maximum-weight matching.
+function minCostPerfectMatching(cost) {
+  const n = cost.length;
+  if (n === 0) return [];
+  let maxc = 0;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (cost[i][j] > maxc) maxc = cost[i][j];
+  const edges = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) edges.push([i, j, maxc + 1 - cost[i][j]]);
+  const mate = maxWeightMatching(edges, true);
+  const out = [];
+  for (let i = 0; i < n; i++) if (mate[i] > i) out.push([i, mate[i]]);
+  if (out.length * 2 !== n) throw new Error('Paarung unvollständig');
+  return out;
+}
+
+// Maximum-weight matching in a general graph: Edmonds' blossom algorithm, O(n³).
+// Faithful port of the well-known reference implementation "mwmatching" (J. van Rantwijk).
+// edges: [[i, j, weight], …] → mate[v] = partner vertex or -1.
+function maxWeightMatching(edges, maxcardinality) {
+  const nedge = edges.length;
+  if (!nedge) return [];
+  let nvertex = 0, maxweight = 0;
+  for (const [i, j, w] of edges) { nvertex = Math.max(nvertex, i + 1, j + 1); if (w > maxweight) maxweight = w; }
+  const endpoint = new Array(2 * nedge);
+  for (let p = 0; p < 2 * nedge; p++) endpoint[p] = edges[p >> 1][p & 1];
+  const neighbend = Array.from({ length: nvertex }, () => []);
+  edges.forEach(([i, j], k) => { neighbend[i].push(2 * k + 1); neighbend[j].push(2 * k); });
+  const mate = new Array(nvertex).fill(-1);
+  const label = new Array(2 * nvertex).fill(0);
+  const labelend = new Array(2 * nvertex).fill(-1);
+  const inblossom = Array.from({ length: nvertex }, (_, i) => i);
+  const blossomparent = new Array(2 * nvertex).fill(-1);
+  const blossomchilds = new Array(2 * nvertex).fill(null);
+  const blossombase = Array.from({ length: 2 * nvertex }, (_, i) => i < nvertex ? i : -1);
+  const blossomendps = new Array(2 * nvertex).fill(null);
+  const bestedge = new Array(2 * nvertex).fill(-1);
+  const blossombestedges = new Array(2 * nvertex).fill(null);
+  const unusedblossoms = [];
+  for (let b = nvertex; b < 2 * nvertex; b++) unusedblossoms.push(b);
+  const dualvar = Array.from({ length: 2 * nvertex }, (_, i) => i < nvertex ? maxweight : 0);
+  const allowedge = new Array(nedge).fill(false);
+  let queue = [];
+  const at = (arr, j) => arr[((j % arr.length) + arr.length) % arr.length];   // python-style index
+  const slack = k => { const [i, j, wt] = edges[k]; return dualvar[i] + dualvar[j] - 2 * wt; };
+  const blossomLeaves = b => {
+    if (b < nvertex) return [b];
+    const out = [];
+    for (const t of blossomchilds[b]) { if (t < nvertex) out.push(t); else out.push(...blossomLeaves(t)); }
+    return out;
+  };
+
+  function assignLabel(w, t, p) {
+    const b = inblossom[w];
+    label[w] = label[b] = t;
+    labelend[w] = labelend[b] = p;
+    bestedge[w] = bestedge[b] = -1;
+    if (t === 1) queue.push(...blossomLeaves(b));
+    else if (t === 2) { const base = blossombase[b]; assignLabel(endpoint[mate[base]], 1, mate[base] ^ 1); }
+  }
+  function scanBlossom(v, w) {
+    const path = []; let base = -1;
+    while (v !== -1 || w !== -1) {
+      let b = inblossom[v];
+      if (label[b] & 4) { base = blossombase[b]; break; }
+      path.push(b); label[b] = 5;
+      if (labelend[b] === -1) v = -1;
+      else { v = endpoint[labelend[b]]; b = inblossom[v]; v = endpoint[labelend[b]]; }
+      if (w !== -1) { const t = v; v = w; w = t; }
+    }
+    for (const b of path) label[b] = 1;
+    return base;
+  }
+  function addBlossom(base, k) {
+    let [v, w] = edges[k];
+    const bb = inblossom[base];
+    let bv = inblossom[v], bw = inblossom[w];
+    const b = unusedblossoms.pop();
+    blossombase[b] = base; blossomparent[b] = -1; blossomparent[bb] = b;
+    const path = [], endps = [];
+    blossomchilds[b] = path; blossomendps[b] = endps;
+    while (bv !== bb) {
+      blossomparent[bv] = b; path.push(bv); endps.push(labelend[bv]);
+      v = endpoint[labelend[bv]]; bv = inblossom[v];
+    }
+    path.push(bb); path.reverse(); endps.reverse(); endps.push(2 * k);
+    while (bw !== bb) {
+      blossomparent[bw] = b; path.push(bw); endps.push(labelend[bw] ^ 1);
+      w = endpoint[labelend[bw]]; bw = inblossom[w];
+    }
+    label[b] = 1; labelend[b] = labelend[bb]; dualvar[b] = 0;
+    for (const lv of blossomLeaves(b)) {
+      if (label[inblossom[lv]] === 2) queue.push(lv);
+      inblossom[lv] = b;
+    }
+    const bestedgeto = new Array(2 * nvertex).fill(-1);
+    for (const sb of path) {
+      const nblists = blossombestedges[sb] === null
+        ? blossomLeaves(sb).map(lv => neighbend[lv].map(p => p >> 1))
+        : [blossombestedges[sb]];
+      for (const nblist of nblists) for (const kk of nblist) {
+        let [i, j] = edges[kk];
+        if (inblossom[j] === b) { const t = i; i = j; j = t; }
+        const bj = inblossom[j];
+        if (bj !== b && label[bj] === 1 && (bestedgeto[bj] === -1 || slack(kk) < slack(bestedgeto[bj]))) bestedgeto[bj] = kk;
+      }
+      blossombestedges[sb] = null; bestedge[sb] = -1;
+    }
+    blossombestedges[b] = bestedgeto.filter(kk => kk !== -1);
+    bestedge[b] = -1;
+    for (const kk of blossombestedges[b]) if (bestedge[b] === -1 || slack(kk) < slack(bestedge[b])) bestedge[b] = kk;
+  }
+  function expandBlossom(b, endstage) {
+    for (const s of blossomchilds[b]) {
+      blossomparent[s] = -1;
+      if (s < nvertex) inblossom[s] = s;
+      else if (endstage && dualvar[s] === 0) expandBlossom(s, endstage);
+      else for (const lv of blossomLeaves(s)) inblossom[lv] = s;
+    }
+    if (!endstage && label[b] === 2) {
+      const childs = blossomchilds[b], endps = blossomendps[b];
+      const entrychild = inblossom[endpoint[labelend[b] ^ 1]];
+      let j = childs.indexOf(entrychild), jstep, endptrick;
+      if (j & 1) { j -= childs.length; jstep = 1; endptrick = 0; }
+      else { jstep = -1; endptrick = 1; }
+      let p = labelend[b];
+      while (j !== 0) {
+        label[endpoint[p ^ 1]] = 0;
+        label[endpoint[at(endps, j - endptrick) ^ endptrick ^ 1]] = 0;
+        assignLabel(endpoint[p ^ 1], 2, p);
+        allowedge[at(endps, j - endptrick) >> 1] = true;
+        j += jstep;
+        p = at(endps, j - endptrick) ^ endptrick;
+        allowedge[p >> 1] = true;
+        j += jstep;
+      }
+      let bv = at(childs, j);
+      label[endpoint[p ^ 1]] = label[bv] = 2;
+      labelend[endpoint[p ^ 1]] = labelend[bv] = p;
+      bestedge[bv] = -1;
+      j += jstep;
+      while (at(childs, j) !== entrychild) {
+        bv = at(childs, j);
+        if (label[bv] === 1) { j += jstep; continue; }
+        let v = -1;
+        for (const lv of blossomLeaves(bv)) { v = lv; if (label[lv] !== 0) break; }
+        if (label[v] !== 0) {
+          label[v] = 0;
+          label[endpoint[mate[blossombase[bv]]]] = 0;
+          assignLabel(v, 2, labelend[v]);
+        }
+        j += jstep;
+      }
+    }
+    label[b] = labelend[b] = -1;
+    blossomchilds[b] = blossomendps[b] = null;
+    blossombase[b] = -1; blossombestedges[b] = null; bestedge[b] = -1;
+    unusedblossoms.push(b);
+  }
+  function augmentBlossom(b, v) {
+    let t = v;
+    while (blossomparent[t] !== b) t = blossomparent[t];
+    if (t >= nvertex) augmentBlossom(t, v);
+    const childs = blossomchilds[b], endps = blossomendps[b];
+    const i = childs.indexOf(t);
+    let j = i, jstep, endptrick;
+    if (i & 1) { j -= childs.length; jstep = 1; endptrick = 0; }
+    else { jstep = -1; endptrick = 1; }
+    while (j !== 0) {
+      j += jstep;
+      t = at(childs, j);
+      const p = at(endps, j - endptrick) ^ endptrick;
+      if (t >= nvertex) augmentBlossom(t, endpoint[p]);
+      j += jstep;
+      t = at(childs, j);
+      if (t >= nvertex) augmentBlossom(t, endpoint[p ^ 1]);
+      mate[endpoint[p]] = p ^ 1;
+      mate[endpoint[p ^ 1]] = p;
+    }
+    blossomchilds[b] = childs.slice(i).concat(childs.slice(0, i));
+    blossomendps[b] = endps.slice(i).concat(endps.slice(0, i));
+    blossombase[b] = blossombase[blossomchilds[b][0]];
+  }
+  function augmentMatching(k) {
+    const [v, w] = edges[k];
+    for (let [s, p] of [[v, 2 * k + 1], [w, 2 * k]]) {
+      while (true) {
+        const bs = inblossom[s];
+        if (bs >= nvertex) augmentBlossom(bs, s);
+        mate[s] = p;
+        if (labelend[bs] === -1) break;
+        const t = endpoint[labelend[bs]];
+        const bt = inblossom[t];
+        s = endpoint[labelend[bt]];
+        const j = endpoint[labelend[bt] ^ 1];
+        if (bt >= nvertex) augmentBlossom(bt, j);
+        mate[j] = labelend[bt];
+        p = labelend[bt] ^ 1;
+      }
+    }
+  }
+
+  for (let stage = 0; stage < nvertex; stage++) {
+    label.fill(0); bestedge.fill(-1);
+    for (let b = nvertex; b < 2 * nvertex; b++) blossombestedges[b] = null;
+    allowedge.fill(false); queue = [];
+    for (let v = 0; v < nvertex; v++) if (mate[v] === -1 && label[inblossom[v]] === 0) assignLabel(v, 1, -1);
+    let augmented = false;
+    while (true) {
+      while (queue.length && !augmented) {
+        const v = queue.pop();
+        for (const p of neighbend[v]) {
+          const k = p >> 1, w = endpoint[p];
+          if (inblossom[v] === inblossom[w]) continue;
+          let kslack = 0;
+          if (!allowedge[k]) { kslack = slack(k); if (kslack <= 0) allowedge[k] = true; }
+          if (allowedge[k]) {
+            if (label[inblossom[w]] === 0) assignLabel(w, 2, p ^ 1);
+            else if (label[inblossom[w]] === 1) {
+              const base = scanBlossom(v, w);
+              if (base >= 0) addBlossom(base, k);
+              else { augmentMatching(k); augmented = true; break; }
+            } else if (label[w] === 0) { label[w] = 2; labelend[w] = p ^ 1; }
+          } else if (label[inblossom[w]] === 1) {
+            const b = inblossom[v];
+            if (bestedge[b] === -1 || kslack < slack(bestedge[b])) bestedge[b] = k;
+          } else if (label[w] === 0) {
+            if (bestedge[w] === -1 || kslack < slack(bestedge[w])) bestedge[w] = k;
+          }
+        }
+      }
+      if (augmented) break;
+      let deltatype = -1, delta = 0, deltaedge = -1, deltablossom = -1;
+      if (!maxcardinality) { deltatype = 1; delta = Math.min(...dualvar.slice(0, nvertex)); }
+      for (let v = 0; v < nvertex; v++) {
+        if (label[inblossom[v]] === 0 && bestedge[v] !== -1) {
+          const d = slack(bestedge[v]);
+          if (deltatype === -1 || d < delta) { delta = d; deltatype = 2; deltaedge = bestedge[v]; }
+        }
+      }
+      for (let b = 0; b < 2 * nvertex; b++) {
+        if (blossomparent[b] === -1 && label[b] === 1 && bestedge[b] !== -1) {
+          const d = slack(bestedge[b]) / 2;
+          if (deltatype === -1 || d < delta) { delta = d; deltatype = 3; deltaedge = bestedge[b]; }
+        }
+      }
+      for (let b = nvertex; b < 2 * nvertex; b++) {
+        if (blossombase[b] >= 0 && blossomparent[b] === -1 && label[b] === 2 &&
+            (deltatype === -1 || dualvar[b] < delta)) { delta = dualvar[b]; deltatype = 4; deltablossom = b; }
+      }
+      if (deltatype === -1) { deltatype = 1; delta = Math.max(0, Math.min(...dualvar.slice(0, nvertex))); }
+      for (let v = 0; v < nvertex; v++) {
+        if (label[inblossom[v]] === 1) dualvar[v] -= delta;
+        else if (label[inblossom[v]] === 2) dualvar[v] += delta;
+      }
+      for (let b = nvertex; b < 2 * nvertex; b++) {
+        if (blossombase[b] >= 0 && blossomparent[b] === -1) {
+          if (label[b] === 1) dualvar[b] += delta;
+          else if (label[b] === 2) dualvar[b] -= delta;
+        }
+      }
+      if (deltatype === 1) break;
+      else if (deltatype === 2) {
+        allowedge[deltaedge] = true;
+        let [i, j] = edges[deltaedge];
+        if (label[inblossom[i]] === 0) { const tt = i; i = j; j = tt; }
+        queue.push(i);
+      } else if (deltatype === 3) {
+        allowedge[deltaedge] = true;
+        queue.push(edges[deltaedge][0]);
+      } else if (deltatype === 4) expandBlossom(deltablossom, false);
+    }
+    if (!augmented) break;
+    for (let b = nvertex; b < 2 * nvertex; b++) {
+      if (blossomparent[b] === -1 && blossombase[b] >= 0 && label[b] === 1 && dualvar[b] === 0) expandBlossom(b, true);
+    }
+  }
+  for (let v = 0; v < nvertex; v++) if (mate[v] >= 0) mate[v] = endpoint[mate[v]];
+  return mate;
+}
+
+// ── TABLE ASSIGNMENT ──────────────────────────────────────────────────────────
+// Picks the tables to use (even set rotation + priority), then assigns them exactly so that
+// 1. players get the sets they have played least, 2. among equal options the top games get
+// the lowest table numbers (table 1 = top table).
+function assignTables(pairings) {
+  const matches = pairings.filter(m => m.p2 !== null);
+  matches.forEach(m => { m.tableId = null; m.setId = null; });
+  const n = matches.length;
+  if (!n) return;
+  const slots = pickTables(n).slice(0, n).sort((a, b) => a.id - b.id);
+  while (slots.length < n) slots.push(null);           // not enough tables → no table
+  const rank = rankMap();
+  const ordered = [...matches].sort((a, b) =>
+    Math.min(rank[a.p1] || 999, rank[a.p2] || 999) - Math.min(rank[b.p1] || 999, rank[b.p2] || 999));
+  const counts = {};
+  ordered.forEach(m => [m.p1, m.p2].forEach(pid => { if (!counts[pid]) counts[pid] = pid === HOUSE ? {} : setCounts(pid); }));
+  const cost = (mi, ti) => {
+    const t = slots[ti];
+    if (!t) return 1e9;
+    const m = ordered[mi];
+    const setCost = (counts[m.p1][t.setId] || 0) + (counts[m.p2][t.setId] || 0);
+    return setCost * 10000 + Math.abs(mi - ti);          // set balance ≫ table order
+  };
+  // bipartite graph: vertices 0..n-1 = games, n..2n-1 = table slots
+  let maxc = 0;
+  for (let i = 0; i < n; i++) for (let t = 0; t < n; t++) maxc = Math.max(maxc, cost(i, t));
+  const edges = [];
+  for (let i = 0; i < n; i++) for (let t = 0; t < n; t++) edges.push([i, n + t, maxc + 1 - cost(i, t)]);
+  const mate = maxWeightMatching(edges, true);
+  ordered.forEach((m, i) => {
+    const t = slots[mate[i] - n];
+    if (t) { m.tableId = t.id; m.setId = t.setId; }
+  });
+}
+
+function pickTables(n) {
+  const bySet = {};
+  SETS.forEach(s => bySet[s.id] = S.tables.filter(t => t.setId === s.id));
+  const usage = {};
+  SETS.forEach(s => usage[s.id] = 0);
+  S.rounds.forEach(r => r.pairings.forEach(m => {
+    if (m.setId && m.p2 !== null) usage[m.setId]++;
+  }));
+  const priority = S.priority || [];
+  const result   = [];
+  let   remaining = n;
+  for (const setId of priority) {
+    if (remaining <= 0) break;
+    const take = Math.min((bySet[setId]||[]).length, remaining);
+    result.push(...(bySet[setId]||[]).slice(0, take));
+    remaining -= take;
+  }
+  if (remaining > 0) {
+    const nonPrio = SETS.filter(s => !priority.includes(s.id) && bySet[s.id].length > 0);
+    if (nonPrio.length > 0) {
+      const perSet = Math.floor(remaining / nonPrio.length);
+      const extra  = remaining % nonPrio.length;
+      const sorted = [...nonPrio].sort((a, b) =>
+        usage[a.id] - usage[b.id] || SETS.indexOf(a) - SETS.indexOf(b));
+      sorted.forEach((s, i) => {
+        const take = Math.min(perSet + (i < extra ? 1 : 0), bySet[s.id].length);
+        result.push(...bySet[s.id].slice(0, take));
+      });
+    }
+  }
+  if (result.length < n) {
+    const used = new Set(result.map(t => t.id));
+    for (const t of S.tables) {
+      if (!used.has(t.id)) { result.push(t); if (result.length >= n) break; }
+    }
+  }
+  return result;
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+// Nur zum Testen: offene Ergebnisse der laufenden Runde zufällig füllen (Siegpunkte 0–40, gelegentlich Unentschieden)
+function fillRandomResults() {
+  const round = S.rounds[S.round-1];
+  if (!round || S.manualMode) return;
+  const open = round.pairings.filter(m => m.p2 !== null && (m.vp1 === null || m.vp2 === null));
+  if (!open.length) { flash('Alle Ergebnisse dieser Runde sind bereits eingetragen.'); render(); return; }
+  if (!confirm(`🧪 TESTFUNKTION\n\n${open.length} offene Ergebnisse in Runde ${S.round} mit Zufallswerten füllen?\n\nNicht bei einem echten Turnier benutzen!`)) return;
+  const r = () => Math.floor(Math.random() * 41);
+  open.forEach(m => {
+    m.vp1 = m.vp1 ?? r();
+    m.vp2 = m.vp2 ?? (Math.random() < 0.1 ? m.vp1 : r());
+  });
+  flash(`🧪 ${open.length} Zufallsergebnisse eingetragen.`, 'warn');
+  render();
+}
+function setTotalRounds(v) {
+  const n = Math.round(Number(v));
+  if (n >= 1 && n <= 20) S.totalRounds = Math.max(n, S.phase === 'setup' ? 1 : S.round);
+  render();
+}
+function editTotalRounds() {
+  const v = prompt(`Anzahl der Runden (mindestens ${S.round}):`, String(S.totalRounds));
+  if (v == null) return;
+  const n = Math.round(Number(v));
+  if (!(n >= 1 && n <= 20)) return alert('Bitte eine Zahl von 1 bis 20 eingeben.');
+  if (n < S.round) return alert(`Es läuft bereits Runde ${S.round} – weniger Runden gehen nicht.`);
+  S.totalRounds = n; render();
+}
+function nextRound() {
+  const round = S.rounds[S.round-1];
+  if (!roundComplete(round) || S.manualMode || S.round >= S.totalRounds) return;
+  S.editRound = null;
+  saveProtocol(S.round);
+  // Springer stay assigned until removed (only for players still in the tournament)
+  const carrySubs = (S.substitutes||[]).filter(s => s.roundNum === S.round && isActive(getPlayer(s.playerId)));
+  generateRound();
+  timerClear();
+  carrySubs.forEach(s => S.substitutes.push({roundNum: S.round, playerId: s.playerId, subName: s.subName}));
+  S.tab='pairings';
+  render();
+}
+function undoRound() {
+  const round = S.rounds[S.round-1];
+  if (S.round <= 1 || !canReroll(round) || S.manualMode) return;
+  if (!confirm(`Runde ${S.round} verwerfen und zu Runde ${S.round-1} zurückkehren?\n\nDie Paarungen von Runde ${S.round} gehen verloren. Die Ergebnisse von Runde ${S.round-1} können danach wieder bearbeitet werden.`)) return;
+  S.substitutes = (S.substitutes||[]).filter(s => s.roundNum < S.round);
+  S.rounds.pop(); S.round--;
+  timerClear();
+  S.tab = 'pairings'; S.editRound = null;
+  render();
+}
+function endTournament() {
+  if (!roundComplete(S.rounds[S.round-1]) || S.manualMode) return;
+  if (!confirm('Turnier jetzt beenden und Endstand anzeigen?')) return;
+  S.editRound = null;
+  saveProtocol(S.round);
+  timerClear();
+  S.phase='done';
+  render();
+}
+function reopenTournament() { S.phase = 'active'; S.tab = 'standings'; render(); }
+function confirmNewTournament() {
+  if (!confirm('Neues Turnier anlegen?\n\nDer aktuelle Turnierstand wird verworfen. Tipp: vorher „Zwischenstand speichern“, falls du ihn noch brauchst.')) return;
+  newTournament();
+}
+function newTournament() {
+  const keep = timerFileData();
+  timerClear();
+  S=freshState(); Object.assign(S.timer, keep);
+  restoredNotice=null; render();
+}
+function setTab(t) { S.tab=t; S.editRound=null; render(); }
+
+// ── VP INPUT HANDLING ─────────────────────────────────────────────────────────
+function parseVP(v) {
+  if (v === '' || v == null) return null;
+  const n = parseInt(v, 10);
+  if (isNaN(n)) return null;
+  return Math.min(999, Math.max(0, n));
+}
+function handleVPInput(el) {
+  const round = S.rounds[S.round - 1];
+  const m = round?.pairings.find(x => x.id === el.dataset.mid);
+  if (!m) return;
+  const val = parseVP(el.value);
+  if (val !== null && String(val) !== el.value) el.value = val;
+  m[el.dataset.side] = val;
+  updateMatchStyling(m);
+  updateRoundControls(round);
+  saveToStorage();
+}
+// Past rounds: results may be corrected, but never emptied.
+function handleHistoryVP(el) {
+  const round = S.rounds.find(r => r.num === Number(el.dataset.round));
+  const m = round?.pairings.find(x => x.id === el.dataset.mid);
+  if (!m) return;
+  const val = parseVP(el.value);
+  if (val === null) return;              // empty → keep old value (shown again on "Fertig")
+  if (String(val) !== el.value) el.value = val;
+  m[el.dataset.side] = val;
+  saveToStorage();
+}
+function updateMatchStyling(m) {
+  const res   = matchResult(m);
+  const vp1el = document.querySelector(`.vp-input[data-mid="${m.id}"][data-side="vp1"]`);
+  const vp2el = document.querySelector(`.vp-input[data-mid="${m.id}"][data-side="vp2"]`);
+  if (vp1el) vp1el.className = 'vp-input' + (res==='p1'?' vp-win' : res==='p2'?' vp-loss' : '');
+  if (vp2el) vp2el.className = 'vp-input' + (res==='p2'?' vp-win' : res==='p1'?' vp-loss' : '');
+  const row = vp1el?.closest('tr');
+  if (!row) return;
+  const mp1 = row.querySelector('.mp1'), mp2 = row.querySelector('.mp2');
+  if (mp1) mp1.textContent = ` (${pts(m.p1)}MP)`;
+  if (mp2) mp2.textContent = ` (${pts(m.p2)}MP)`;
+  const n1 = row.querySelector('.pn1'), n2 = row.querySelector('.pn2');
+  if (n1) n1.style.color = res==='p1'?'var(--green)':res==='p2'?'var(--muted)':'';
+  if (n2) n2.style.color = res==='p2'?'var(--green)':res==='p1'?'var(--muted)':'';
+}
+
+// ── LISTENERS ─────────────────────────────────────────────────────────────────
+function attachListeners() {
+  document.querySelectorAll('.pname').forEach(inp=>{
+    const i = Number(inp.dataset.i);
+    inp.addEventListener('input', ()=>{ if (S.players[i]) { S.players[i].name = inp.value; saveToStorage(); } });
+    inp.addEventListener('keydown', e=>{ if (e.key==='Enter') { e.preventDefault(); addPlayer(); } });
+  });
+  document.querySelectorAll('.psh').forEach(inp=>{
+    const i = Number(inp.dataset.i), f = inp.dataset.f;
+    inp.addEventListener('input', ()=>{ if (S.players[i]) { S.players[i][f] = inp.value; saveToStorage(); } });
+  });
+  const tn = document.getElementById('inp-tname');
+  if (tn && tn.addEventListener) tn.addEventListener('input', ()=>{
+    S.name = tn.value;
+    document.getElementById('tname-display').textContent = S.name;
+    saveToStorage();
+  });
+  const vps = [...document.querySelectorAll('.vp-input')];
+  vps.forEach((inp, idx)=>{
+    inp.addEventListener('input', ()=> inp.dataset.round ? handleHistoryVP(inp) : handleVPInput(inp));
+    // Mouse wheel must never silently change a result
+    inp.addEventListener('wheel', e=>{ if (document.activeElement === inp) e.preventDefault(); }, {passive:false});
+    // Enter jumps to the next result field
+    inp.addEventListener('keydown', e=>{
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const next = vps[idx+1];
+      if (next) { next.focus(); next.select(); } else inp.blur();
+    });
+  });
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function safeName() {
+  return (S.name||'Turnier').replace(/[^a-zA-Z0-9äöüÄÖÜß _-]/g,'').trim() || 'Turnier';
+}
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a   = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);   // revoking immediately can cancel the download
+}
+function downloadJSON(obj, filename) {
+  downloadBlob(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}), filename);
+}
+
+// ── CONFIG SAVE ───────────────────────────────────────────────────────────────
+function playerToFile(p) {
+  const o = { name: (p.name||'').trim() };
+  if ((p.army||'').trim()) o.army = p.army.trim();
+  if ((p.spearhead||'').trim()) o.spearhead = p.spearhead.trim();
+  return Object.keys(o).length === 1 ? o.name : o;
+}
+function saveConfig() {
+  S.name = (S.name||'').trim();
+  downloadJSON({
+    name: S.name,
+    players: S.players.filter(p=>(p.name||'').trim()).map(playerToFile),
+    tables: Object.fromEntries(SETS.map(s=>[s.id,tableCount(s.id)])),
+    priority: S.priority||[],
+    boardMode: S.boardMode, singleSet: S.singleSet,
+    paint: paintFileData(),
+    timer: timerFileData(),
+    totalRounds: S.totalRounds,
+    houseName: S.houseName || '',
+  }, `${safeName()}_Konfiguration.json`);
+}
+
+// ── PROTOCOL SAVE ─────────────────────────────────────────────────────────────
+function buildProtocol(roundNum) {
+  return {
+    name: S.name,
+    savedAt: new Date().toISOString(),
+    players: S.players.map(playerToFile),
+    dropped: S.players.filter(p=>!isActive(p)).map(p=>p.name),
+    tables: Object.fromEntries(SETS.map(s=>[s.id,tableCount(s.id)])),
+    priority: S.priority||[],
+    boardMode: S.boardMode, singleSet: S.singleSet,
+    phase: S.phase,
+    houseName: S.houseName || '',
+    paint: paintFileData(),
+    timer: timerFileData(),
+    totalRounds: S.totalRounds,
+    substitutes: (S.substitutes||[])
+      .filter(s => s.roundNum<=roundNum)
+      .map(s => ({ round: s.roundNum, player: getPlayer(s.playerId)?.name||'?', sub: s.subName })),
+    rounds: S.rounds.slice(0, roundNum).map(r=>({
+      num: r.num,
+      pairings: r.pairings.map(m=>({
+        p1: getPlayer(m.p1)?.name||'?',
+        p2: m.p2!==null ? (getPlayer(m.p2)?.name||'?') : null,
+        ...(isHouse(m) ? { house: true } : {}),
+        table: m.tableId,
+        set: m.setId,
+        vp1: m.vp1,
+        vp2: m.vp2,
+        isRematch: m.isRematch,
+      })),
+    })),
+  };
+}
+function saveProtocol(roundNum, suffix='') {
+  downloadJSON(buildProtocol(roundNum), `${safeName()}_Round_${roundNum}${suffix}.json`);
+}
+function saveSnapshot() { saveProtocol(S.round, S.phase==='done' ? '_Endstand' : '_Zwischenstand'); }
+
+// ── FILE LOAD ─────────────────────────────────────────────────────────────────
+// Builds a complete new state first; the current state is only replaced if everything is valid.
+function parseTournamentData(data) {
+  if (typeof data!=='object'||data===null) throw new Error('Ungültiges Format');
+  const N = freshState();
+  N.name = typeof data.name==='string' ? data.name.trim() : '';
+  N.houseName = typeof data.houseName==='string' ? data.houseName.trim().slice(0, 40) : '';
+
+  if (Array.isArray(data.players)) {
+    const entries = data.players.map(n => (n && typeof n === 'object')
+      ? { name: String(n.name ?? '').trim(), army: String(n.army ?? '').trim(), spearhead: String(n.spearhead ?? '').trim() }
+      : { name: String(n ?? '').trim(), army: '', spearhead: '' }).filter(e => e.name);
+    const names = entries.map(e => e.name);
+    if (names.length > MAX_PLAYERS) throw new Error(`Mehr als ${MAX_PLAYERS} Spieler in der Datei.`);
+    const seen = new Set();
+    names.forEach(n => { const k = n.toLowerCase(); if (seen.has(k)) throw new Error(`Spielername „${n}“ kommt doppelt vor.`); seen.add(k); });
+    const dropped = new Set(Array.isArray(data.dropped) ? data.dropped.map(n=>String(n).trim()) : []);
+    N.players = entries.map((e,i)=>{
+      const p = {id:i+1, name:e.name, active: !dropped.has(e.name)};
+      if (e.army) p.army = e.army.slice(0, 60);
+      if (e.spearhead) p.spearhead = e.spearhead.slice(0, 60);
+      return p;
+    });
+  }
+
+  if (data.tables && typeof data.tables==='object') {
+    let nextId=1;
+    SETS.forEach(s=>{
+      const count=Math.max(0,Math.min(MAX_TABLES_PER_SET,parseInt(data.tables[s.id])||0));
+      for (let i=0;i<count;i++) N.tables.push({id:nextId++,setId:s.id});
+    });
+  }
+  N.priority = Array.isArray(data.priority) ? data.priority.filter(id=>SETS.some(s=>s.id===id)) : [];
+  const used = SETS.filter(s => N.tables.some(t => t.setId === s.id));
+  N.boardMode = data.boardMode === 'single' || data.boardMode === 'multi' ? data.boardMode : (used.length === 1 ? 'single' : 'multi');
+  N.singleSet = SETS.some(s => s.id === data.singleSet) ? data.singleSet : (used[0]?.id || 'city');
+
+  const nameToId = {}; N.players.forEach(p=>nameToId[p.name]=p.id);
+  N.paint = paintFromFile(data.paint, nameToId);
+  N.timer = timerFromFile(data.timer);
+  { const n = Math.round(Number(data.totalRounds)); N.totalRounds = n >= 1 && n <= 20 ? n : 4; }
+  const idOf = (name, where) => {
+    const id = nameToId[String(name).trim()];
+    if (id === undefined) throw new Error(`Unbekannter Spieler „${name}“ (${where}).`);
+    return id;
+  };
+  N.substitutes = Array.isArray(data.substitutes)
+    ? data.substitutes.filter(s=>s && s.sub).map(s=>({ roundNum:Number(s.round), playerId:idOf(s.player,'Springer'), subName:String(s.sub) }))
+    : [];
+
+  if (Array.isArray(data.rounds) && data.rounds.length>0) {
+    const tableIds = new Set(N.tables.map(t=>t.id));
+    N.rounds = data.rounds.map((r, ri) => {
+      if (!r || !Array.isArray(r.pairings)) throw new Error(`Runde ${ri+1} ist fehlerhaft.`);
+      const num = ri + 1;
+      return { num, pairings: r.pairings.map((m,i)=>{
+        const vp = v => (v===undefined || v===null || v==='') ? null : parseVP(v);
+        const tableId = (m.table!=null && tableIds.has(Number(m.table))) ? Number(m.table) : null;
+        return {
+          id: `r${num}_${i}`,
+          p1: idOf(m.p1, `Runde ${num}`),
+          p2: m.p2==null ? null : (m.house ? HOUSE : idOf(m.p2, `Runde ${num}`)),
+          tableId,
+          setId: SETS.some(s=>s.id===m.set) ? m.set : null,
+          vp1: m.p2==null ? null : vp(m.vp1),
+          vp2: m.p2==null ? null : vp(m.vp2),
+          isRematch: !!m.isRematch,
+        };
+      })};
+    });
+    N.rounds.forEach(r => { r.house = r.pairings.some(isHouse); });
+    N.round = N.rounds.length;
+    N.totalRounds = Math.max(N.totalRounds, N.round);
+    N.phase = data.phase === 'done' ? 'done' : 'active';
+  }
+  return N;
+}
+function loadFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const N = parseTournamentData(JSON.parse(e.target.result));
+      S = N; restoredNotice = null;
+      const r = S.rounds[S.round-1];
+      if (S.phase === 'active') flash(`Protokoll geladen: Runde ${S.round}${roundComplete(r)?' (abgeschlossen – weiter mit „Nächste Runde“)':''}.`, 'ok');
+      render();
+    } catch(err) {
+      const errEl=document.getElementById('setup-err');
+      if (errEl) errEl.textContent='Fehler beim Laden: '+err.message;
+      else alert('Fehler beim Laden: '+err.message);
+    }
+    input.value='';
+  };
+  reader.readAsText(file);
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────────────────
+function exportResults() {
+  const now=new Date();
+  const dateStr=now.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const timeStr=now.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  const pad=(s,n)=>String(s).padEnd(n);
+  const ln=(c,n)=>c.repeat(n);
+  const SEP2=ln('═',74);
+  const lines=[], add=(...p)=>lines.push(p.join(''));
+
+  add(SEP2);
+  add('  AGE OF SIGMAR – SPEARHEAD TURNIER');
+  if (S.name) add('  ',S.name);
+  add('  Exportiert am ',dateStr,' um ',timeStr,' Uhr');
+  add('  ',S.players.length,' Spieler · ',S.rounds.length,' Runden');
+  add(SEP2);
+
+  add(''); add('  ENDSTAND');
+  add('  '+ln('-',70));
+  const sb = singleBoard();
+  add('  Wertung: 1. Match-Punkte  2. Siegpunkte  3. Buchholz Cut 1 (schwächster Gegner gestrichen)');
+  add('  Freilos: 3 MP + Durchschnitt der Siegpunkte aus den eigenen Spielen (abgerundet)');
+  add('  ',pad('#',4),pad('Spieler',24),pad('Spearhead',26),pad('MP',6),pad('VP',8),pad('Buchh.',10),pad('S/U/N',8),sb?'':'Fire/Sand/City');
+  add('  '+ln('-',70));
+  sortedPlayers().forEach((pl,i)=>{
+    const p=pts(pl.id),vp=totalVP(pl.id),b=buchholz(pl.id),sc=setCounts(pl.id);
+    const {w,d,l}=wdl(pl.id);
+    const subs=(S.substitutes||[]).filter(s=>s.playerId===pl.id);
+    const note=(subs.length?` [S:R${subs.map(s=>s.roundNum).join(',')}]`:'')+(isActive(pl)?'':' [ausgesch.]');
+    add('  ',pad(`${i+1}.`,4),pad(pl.name+note,24),pad(shOf(pl).slice(0,25),26),pad(p+'MP',6),pad(vp+'VP',8),pad(b,10),pad(`${w}/${d}/${l}`,8),sb?'':`${sc.fire}/${sc.sand}/${sc.city}`);
+  });
+
+  const places = paintPlaces();
+  if (S.phase === 'done' && Object.keys(places).length) {
+    add(''); add('  BEST PAINTED'); add('  '+ln('-',70));
+    Object.keys(places).map(Number).sort((a,b)=>places[a]-places[b])
+      .forEach(id => add('  ', pad(places[id]+'.', 4), getPlayer(id).name, shOf(getPlayer(id)) ? ' – '+shOf(getPlayer(id)) : ''));
+  }
+
+  const dropped = S.players.filter(p=>!isActive(p));
+  if (dropped.length) {
+    add(''); add('  AUSGESCHIEDENE SPIELER'); add('  '+ln('-',70));
+    dropped.forEach(p=>{
+      const last = S.rounds.filter(r=>r.pairings.some(m=>m.p1===p.id||m.p2===p.id)).map(r=>r.num).pop();
+      add('  ',p.name, last ? ` (zuletzt gepaart in Runde ${last})` : '');
+    });
+  }
+
+  if ((S.substitutes||[]).length>0) {
+    add(''); add('  SPRINGER-EINSÄTZE'); add('  '+ln('-',70));
+    [...S.substitutes].sort((a,b)=>a.roundNum-b.roundNum).forEach(s=>{
+      const pl=getPlayer(s.playerId);
+      add('  Runde ',s.roundNum,': ',pad(pl?.name||'?',20),' → vertreten durch ',s.subName);
+    });
+  }
+
+  S.rounds.forEach(round=>{
+    add(''); add('  '+SEP2); add('  RUNDE '+round.num); add('  '+SEP2);
+    add('  ',pad('Tisch',7),pad('Set',16),pad('Spieler 1',26),pad('SP',10),'Spieler 2');
+    add('  '+ln('-',70));
+    sortForDisplay(round.pairings).forEach(m=>{
+      const p1=getPlayer(m.p1), p2=m.p2!==null?getPlayer(m.p2):null;
+      const setObj=m.setId?getSet(m.setId):null;
+      const sub1=getSub(round.num,m.p1), sub2=m.p2!==null?getSub(round.num,m.p2):null;
+      const p1str=(p1?.name||'?')+(m.isRematch?' ⟳':'')+(sub1?` (S:${sub1.subName})`:'');
+      if (!p2) { add('  ',pad('—',7),pad('Freilos',16),pad(p1str,26),pad('',10),`(Freilos: +${PTS.bye} MP, +${byeVP(m.p1)} VP)`); return; }
+      const p2str=(p2?.name||'?')+(sub2?` (S:${sub2.subName})`:'');
+      const score=(m.vp1!==null&&m.vp2!==null)?`${m.vp1} : ${m.vp2}`:'—';
+      const res=matchResult(m);
+      const winner=res==='p1'?` → ${p1?.name||'?'} gewinnt`:res==='p2'?` → ${p2?.name||'?'} gewinnt`:res==='draw'?' → Unentschieden':'';
+      add('  ',pad(m.tableId!=null?'#'+m.tableId:'—',7),pad(setObj?.name||'—',16),pad(p1str,26),pad(score,10),p2str+winner);
+    });
+    const wins=round.pairings.filter(m=>{const r=matchResult(m);return r==='p1'||r==='p2';}).length;
+    const draws=round.pairings.filter(m=>matchResult(m)==='draw').length;
+    const byes=round.pairings.filter(m=>m.p2===null).length;
+    add('  '+ln('-',70));
+    add('  Siege: ',wins,'  |  Unentschieden: ',draws,byes?'  |  Freilose: '+byes:'');
+  });
+
+  if (!sb) {
+    add(''); add('  '+SEP2); add('  SET-VERTEILUNG'); add('  '+SEP2);
+    add('  ',pad('Spieler',26),pad('Fire & Jade',14),pad('Sand & Bone',14),'City of Ash');
+    add('  '+ln('-',70));
+    sortedPlayers().forEach(pl=>{
+      const sc=setCounts(pl.id);
+      add('  ',pad(pl.name,26),pad(sc.fire+'x',14),pad(sc.sand+'x',14),sc.city+'x');
+    });
+  }
+  add(''); add(SEP2); add('  Ende des Berichts'); add(SEP2);
+
+  downloadBlob(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}), `${safeName()}_Ergebnisse.txt`);
+}
+
+// Global exports
+Object.assign(window,{
+  addPlayer, rmPlayer, changeTables, startTournament,
+  nextRound, endTournament, newTournament, confirmNewTournament, reopenTournament, undoRound, setTab,
+  rerollSoft, resetToIdeal, saveConfig, saveSnapshot, loadFile, exportResults, togglePriority,
+  openManualMode, closeManualMode, cancelManualMode, manualSelectPlayer, manualSetBye, manualDissolve,
+  editSub, dropPlayer, reactivatePlayer, toggleEditRound, dismissRestore,
+  playVsHouse, houseToBye, renameHouse,
+  timerStart, timerPause, timerReset, timerAdjust, setTimerMinutes, setTimerWarn, setTimerPref,
+  toggleTimerSettings, testWarn, testEnd, unlockAudio,
+  setBoardMode, setSingleSet, setTheme,
+  setPaintPlace, clearPaint, setTotalRounds, editTotalRounds, fillRandomResults,
+});
+
+// Warn if the same tournament is edited in two tabs at once
+window.addEventListener('storage', e => {
+  if (e.key === STORAGE_KEY && !otherTabWarning) { otherTabWarning = true; render(); }
+});
+
+// Start: restore an interrupted tournament (accidental reload / closed tab)
+if (restoreFromStorage()) {
+  restoredNotice = S.savedAt ? new Date(S.savedAt).toLocaleString('de-DE') : 'zuletzt';
+}
+applyTheme();
+render();
+</script>
+</body>
+</html>

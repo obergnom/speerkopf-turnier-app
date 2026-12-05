@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spearhead Anzeigetafel</title>
+<style>
+/* ── Designs (same names as in the main app; chosen there) ── */
+:root, body[data-theme="classic"] {
+  --bg:#0d0c18; --panel:#14132a; --border:#2c2a50; --line:#1c1b36;
+  --gold:#e8bc48; --gold2:#f5d878; --text:#f0eeff; --muted:#a8a6cc;
+  --green:#3ee070; --orange:#ff9a3c; --win:#3ee070;
+  --header-bg:linear-gradient(135deg,#0a0918,#1c1a3a,#0a0918);
+  --rank1:#ffd700; --rank2:#d8d8e0; --rank3:#e39a55; --stripe:rgba(255,255,255,.025);
+}
+body[data-theme="eisen"] {
+  --bg:#0f0f0f; --panel:#1a1918; --border:#3a3530; --line:#24211f;
+  --gold:#f39433; --gold2:#ffc07a; --text:#f5f0ea; --muted:#b5aca2;
+  --green:#64dd92; --orange:#ffad55; --win:#64dd92;
+  --header-bg:linear-gradient(135deg,#0d0d0d,#2b1d14 50%,#0d0d0d);
+  --rank1:#ffd700; --rank2:#dcd8d3; --rank3:#eb985e; --stripe:rgba(255,255,255,.025);
+}
+body[data-theme="himmel"] {
+  --bg:#081122; --panel:#0f1c34; --border:#284070; --line:#152645;
+  --gold:#f0cb62; --gold2:#fbe3a0; --text:#f2f6fd; --muted:#a9bad6;
+  --green:#66e8a2; --orange:#ffb95e; --win:#66e8a2;
+  --header-bg:linear-gradient(135deg,#071022,#173061 50%,#071022);
+  --rank1:#ffd700; --rank2:#e3e9f4; --rank3:#f0a862; --stripe:rgba(255,255,255,.025);
+}
+body[data-theme="moor"] {
+  --bg:#0f120b; --panel:#191e13; --border:#3a432d; --line:#22281a;
+  --gold:#d6a55c; --gold2:#efcd96; --text:#f2f3ea; --muted:#afb69c;
+  --green:#98de82; --orange:#f4aa52; --win:#98de82;
+  --header-bg:linear-gradient(135deg,#0c0f09,#2a3220 50%,#0c0f09);
+  --rank1:#ffd700; --rank2:#e0e3d6; --rank3:#e6a062; --stripe:rgba(255,255,255,.025);
+}
+body[data-theme="blut"] {
+  --bg:#0c0808; --panel:#181111; --border:#47282a; --line:#241818;
+  --gold:#e2bd72; --gold2:#f5dca6; --text:#f8f1f1; --muted:#c4abab;
+  --green:#74e29b; --orange:#ffb260; --win:#74e29b;
+  --header-bg:linear-gradient(135deg,#0a0606,#3a0e12 50%,#0a0606);
+  --rank1:#ffd700; --rank2:#e6dddd; --rank3:#efa366; --stripe:rgba(255,255,255,.025);
+}
+body[data-theme="pergament"] {
+  --bg:#f3ede1; --panel:#fffaf0; --border:#d4c6a8; --line:#ece3d0;
+  --gold:#7a4a0a; --gold2:#6a3600; --text:#231b13; --muted:#5e5244;
+  --green:#1a6431; --orange:#944e00; --win:#1a6431;
+  --header-bg:linear-gradient(135deg,#fffaf0,#efe3c8 50%,#fffaf0);
+  --rank1:#8f6400; --rank2:#5d5850; --rank3:#94461a; --stripe:rgba(0,0,0,.025);
+}
+body[data-theme="advent"] {
+  --bg:#0a170f; --panel:#10231a; --border:#2c5040; --line:#18342a;
+  --gold:#f0c75e; --gold2:#fbe39a; --text:#f6f3ea; --muted:#b8d0c2;
+  --green:#8ef0b0; --orange:#ffb85c; --win:#8ef0b0;
+  --header-bg:linear-gradient(135deg,#07130c,#1a422c 50%,#07130c);
+  --rank1:#ffd700; --rank2:#e6eee9; --rank3:#f2aa60; --stripe:rgba(255,255,255,.03);
+}
+body[data-theme="gluehwein"] {
+  --bg:#15090d; --panel:#231018; --border:#5a2c3a; --line:#361a24;
+  --gold:#f4c95e; --gold2:#fde5a6; --text:#faf2ec; --muted:#dcc0c3;
+  --green:#95ecb3; --orange:#ffbd70; --win:#95ecb3;
+  --header-bg:linear-gradient(135deg,#10050a,#4a182d 50%,#10050a);
+  --rank1:#ffd700; --rank2:#efe4e6; --rank3:#f5ad6c; --stripe:rgba(255,255,255,.03);
+}
+body[data-theme="winter"] {
+  --bg:#eef2f6; --panel:#ffffff; --border:#c3ccd6; --line:#e2e8ee;
+  --gold:#7a4f00; --gold2:#6e3800; --text:#111c26; --muted:#46525f;
+  --green:#0f6a36; --orange:#a35100; --win:#0f6a36;
+  --header-bg:linear-gradient(135deg,#ffffff,#e2edf6 50%,#ffffff);
+  --rank1:#9a7000; --rank2:#56616e; --rank3:#9a4a1c; --stripe:rgba(0,0,0,.025);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg); color: var(--text);
+  height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+}
+
+/* ── Header ── */
+#hdr {
+  background: var(--header-bg); border-bottom: 3px solid var(--gold);
+  padding: .55rem 1.5rem; display: flex; align-items: center; gap: 1rem; flex-shrink: 0;
+}
+#hdr-title { color: var(--gold); font-size: 1.6rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; }
+#hdr-round { color: var(--gold2); font-size: 1.3rem; font-weight: 700; margin-left: .5rem; }
+#hdr-deco  { margin-left: auto; }
+#live-dot  { width: 10px; height: 10px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; flex-shrink: 0; }
+@keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.7); } }
+
+/* Round markers (spears / warhammers) for the non-Christmas designs */
+.rmarkers { display: inline-flex; align-items: flex-end; gap: 6px; height: 40px; padding: 0 8px; }
+.rm { display: inline-block; height: 36px; color: var(--muted); opacity: .3; transition: all .3s; }
+.rm svg { height: 100%; width: auto; display: block; fill: currentColor; }
+.rm.on { color: var(--gold); opacity: 1; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--gold) 55%, transparent)); }
+/* Advent decoration */
+.garland { display: none; height: 16px; flex-shrink: 0; background:
+  radial-gradient(circle at 12px 9px,#e23b3b 0 4px,transparent 4.5px) 0 0/56px 16px repeat-x,
+  radial-gradient(circle at 40px 9px,#f2c94c 0 4px,transparent 4.5px) 0 0/56px 16px repeat-x,
+  radial-gradient(ellipse at 28px 2px,#1f6b40 0 11px,transparent 12px) 0 0/28px 16px repeat-x; }
+body[data-advent="1"] .garland { display: block; }
+.wreath { display: inline-flex; align-items: flex-end; gap: 7px; padding: 0 10px 5px; position: relative; height: 40px; }
+.wreath::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9px; border-radius: 8px;
+  background: radial-gradient(circle at 20% 50%,#e23b3b 0 2.5px,transparent 3px), radial-gradient(circle at 70% 50%,#e23b3b 0 2.5px,transparent 3px), #1f6b40; }
+.candle { position: relative; width: 9px; height: 23px; background: linear-gradient(90deg,#9c1c27,#d8333f,#9c1c27); border-radius: 2px 2px 1px 1px; }
+.candle i { position: absolute; left: 50%; top: -12px; width: 8px; height: 12px; margin-left: -4px; border-radius: 50% 50% 45% 45%; display: none; }
+.candle.lit i { display: block; background: radial-gradient(circle at 50% 70%,#fff6c4 0 25%,#ffc93b 45%,#ff8a00 75%,transparent 80%);
+  box-shadow: 0 0 10px 3px rgba(255,190,60,.55); animation: flicker 2.6s ease-in-out infinite; }
+@keyframes flicker { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(.86) translateX(.4px); } }
+
+/* ── Layout ── */
+#main { flex: 1; display: grid; grid-template-columns: 55fr 45fr; overflow: hidden; min-height: 0; }
+body[data-mode="pairings"]  #main { grid-template-columns: 1fr; }
+body[data-mode="standings"] #main { grid-template-columns: 1fr; }
+body[data-mode="pairings"]  #panel-standings { display: none; }
+body[data-mode="standings"] #panel-pairings  { display: none; }
+.panel { padding: .8rem 1.2rem; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+.panel + .panel { border-left: 1px solid var(--border); }
+.panel-title {
+  color: var(--gold); font-size: .85rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  border-bottom: 1px solid var(--border); padding-bottom: .35rem; margin-bottom: .4rem; flex-shrink: 0;
+}
+/* everything inside .fit scales with its font-size (set by autoFit) */
+.fit { flex: 1; overflow: hidden; min-height: 0; }
+
+/* ── Pairings ── */
+#pairings-grid { display: grid; gap: 0 1.6em; }
+.pairings-table { width: 100%; border-collapse: collapse; }
+.pairings-table th { color: var(--muted); font-size: .62em; letter-spacing: .1em; text-transform: uppercase; padding: .25em .4em; border-bottom: 1px solid var(--border); font-weight: 700; text-align: left; }
+.pairings-table td { padding: .28em .4em; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+.pairings-table tbody tr:nth-child(even) td { background: var(--stripe); }
+.pairings-table tr:last-child td { border-bottom: none; }
+.p-name { font-weight: 700; }
+.p-meta { color: var(--muted); font-size: .7em; margin-left: .35em; font-weight: 600; }
+.p-sh { display: block; color: var(--muted); font-size: .62em; font-weight: 600; line-height: 1.1; margin-top: -.05em; }
+.st-sh { color: var(--muted); font-size: .7em; font-weight: 600; margin-left: .35em; }
+.p-win  { color: var(--win); }
+.p-loss { color: var(--muted); }
+.vp-score { text-align: center; font-size: 1.15em; font-weight: 800; letter-spacing: .05em; }
+.vp-open  { color: var(--muted); font-size: .8em; font-weight: 600; }
+.vp-win-num { color: var(--win); } .vp-loss-num { color: var(--muted); } .vp-draw-num { color: var(--gold2); }
+.tbl-num { color: var(--gold2); font-weight: 800; }
+.badge { display: inline-block; padding: .1em .5em; border-radius: 8px; font-size: .62em; font-weight: 700; white-space: nowrap; }
+.b-fire { background: #6b1e11; color: #ffc2a8; border: 1px solid #a03020; }
+.b-sand { background: #543808; color: #ffe6b3; border: 1px solid #8a5c18; }
+.b-city { background: #0f2458; color: #c4e0ff; border: 1px solid #1e3e8a; }
+.b-bye  { background: #2a2940; color: #d0d0e0; border: 1px solid #3c3a58; }
+.rematch { color: var(--orange); font-size: .75em; margin-left: .2em; }
+.sub { font-size: .62em; color: var(--muted); margin-left: .4em; border: 1px solid var(--border); border-radius: 6px; padding: 0 .3em; }
+
+/* ── Standings: one real table → headers always sit exactly above their numbers ── */
+.st-table { width: 100%; max-width: 46em; margin: 0 auto; border-collapse: collapse; }
+.st-table th { color: var(--muted); font-size: .62em; text-transform: uppercase; letter-spacing: .08em; font-weight: 700;
+  border-bottom: 1px solid var(--border); padding: .25em .4em; text-align: right; white-space: nowrap; }
+.st-table th.l { text-align: left; }
+.st-table td { padding: .14em .4em; border-bottom: 1px solid var(--line); white-space: nowrap; text-align: right; vertical-align: middle; }
+.st-table tbody tr:nth-child(odd) td { background: var(--stripe); }
+.st-table td.st-name { text-align: left; width: 100%; font-weight: 700; }
+.st-rank { font-weight: 800; text-align: center !important; width: 2.2em; }
+.rank1 { color: var(--rank1); } .rank2 { color: var(--rank2); } .rank3 { color: var(--rank3); }
+.st-mp   { font-weight: 800; }
+.st-vp   { color: var(--gold2); font-size: .92em; }
+.st-bh   { color: var(--muted); font-size: .85em; }
+.st-table tr.dropped td { opacity: .5; }
+.drop { font-size: .6em; color: var(--muted); font-weight: 600; }
+.st-paint { text-align: center !important; }
+.paint { font-size: .8em; color: var(--gold2); font-weight: 800; border: 1px solid var(--gold); border-radius: 6px; padding: 0 .3em; white-space: nowrap; }
+.rule { color: var(--muted); font-size: .7rem; text-transform: none; letter-spacing: 0; font-weight: 600; margin-left: .6rem; }
+
+/* ── Waiting / footer ── */
+#waiting { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; color: var(--muted); }
+#waiting .icon { font-size: 3rem; }
+#footer { display: flex; justify-content: space-between; align-items: center; padding: .2rem 1rem; font-size: .7rem; color: var(--muted); border-top: 1px solid var(--border); flex-shrink: 0; }
+#modes { display: flex; gap: .3rem; opacity: .25; transition: opacity .2s; }
+#modes:hover, body.mouse #modes { opacity: 1; }
+#modes button { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 4px; padding: .1rem .5rem; font-size: .7rem; cursor: pointer; }
+#modes button.active { border-color: var(--gold); color: var(--gold); }
+
+/* ── Rundentimer ── */
+#hdr-timer { display: none; align-items: baseline; gap: .5rem; font-variant-numeric: tabular-nums; }
+#hdr-timer.on { display: flex; }
+#hdr-timer .tm-clock { font-size: 2.1rem; font-weight: 800; color: var(--gold2); line-height: 1; }
+#hdr-timer .tm-lbl { font-size: .8rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
+.tm-warn .tm-clock, .tm-warn .big-clock { color: var(--orange) !important; }
+.tm-over .tm-clock, .tm-over .big-clock { color: #ff5a5a !important; animation: tmblink 1s steps(2) infinite; }
+.tm-paused .tm-clock, .tm-paused .big-clock { opacity: .55; }
+@keyframes tmblink { 50% { opacity: .35; } }
+#bigclock { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 1.5vh; }
+body[data-mode="timer"] #main { display: none !important; }
+body[data-mode="timer"].has-data #bigclock { display: flex; }
+body[data-mode="timer"] #hdr-timer { display: none !important; }
+.big-title { color: var(--gold); font-size: 5vh; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; }
+.big-clock { font-size: min(34vh, 24vw); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--gold2); }
+.big-sub { color: var(--muted); font-size: 3.2vh; font-weight: 600; }
+#tm-alert { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 50; background: rgba(0,0,0,.55); }
+#tm-alert.on { display: flex; }
+#tm-alert .box { background: var(--panel); border: 6px solid var(--orange); border-radius: 24px; padding: 4vh 6vw; text-align: center; box-shadow: 0 0 80px rgba(0,0,0,.6); animation: pop .4s ease-out; }
+#tm-alert.end .box { border-color: #ff5a5a; }
+#tm-alert .a-icon { font-size: 12vh; line-height: 1.1; }
+#tm-alert .a-text { font-size: 9vh; font-weight: 800; color: var(--text); line-height: 1.1; }
+#tm-alert .a-sub { font-size: 4vh; color: var(--muted); font-weight: 600; margin-top: 1vh; }
+@keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body data-theme="classic" data-mode="both">
+
+<div id="hdr">
+  <span style="font-size:1.6rem">⚔️</span>
+  <div>
+    <span id="hdr-title">Spearhead</span>
+    <span id="hdr-round"></span>
+  </div>
+  <div id="hdr-deco"></div>
+  <div id="hdr-timer"><span class="tm-lbl">Restzeit</span><span class="tm-clock"></span></div>
+  <div id="live-dot" title="Live-Aktualisierung aktiv"></div>
+</div>
+<div class="garland" aria-hidden="true"></div>
+
+<div id="main">
+  <div class="panel" id="panel-pairings">
+    <div class="panel-title">Paarungen</div>
+    <div class="fit" id="fit-pairings"><div id="pairings-grid"></div></div>
+  </div>
+  <div class="panel" id="panel-standings">
+    <div class="panel-title">Tabelle <span class="rule">Wertung: MP → VP → Buchholz Cut 1</span></div>
+    <div class="fit" id="fit-standings"><div id="standings-body"></div></div>
+  </div>
+</div>
+
+<div id="bigclock">
+  <div class="big-title"></div>
+  <div class="big-clock"></div>
+  <div class="big-sub"></div>
+</div>
+<div id="tm-alert" onclick="hideAlert()"><div class="box"><div class="a-icon"></div><div class="a-text"></div><div class="a-sub"></div></div></div>
+
+<div id="waiting">
+  <div class="icon">📡</div>
+  <p>Warte auf Turnierdaten…</p>
+  <p style="font-size:.85rem">Bitte zuerst das Turnier in der Hauptapp starten.</p>
+  <p id="open-hint" style="font-size:.85rem;display:none;max-width:40em;text-align:center">Diese Seite wurde nicht über die Hauptapp geöffnet. Bitte die Anzeigetafel über den Button <b>„📺 Anzeigetafel“</b> in der Hauptapp öffnen – in Firefox ist das bei lokal geöffneten Dateien notwendig.</p>
+</div>
+
+<div id="footer">
+  <div id="modes" title="Ansicht umschalten (Tasten 1 / 2 / 3 / 4, F = Vollbild)">
+    <button data-m="both" onclick="setMode('both')">1 · Beides</button>
+    <button data-m="pairings" onclick="setMode('pairings')">2 · Paarungen</button>
+    <button data-m="standings" onclick="setMode('standings')">3 · Tabelle</button>
+    <button data-m="timer" onclick="setMode('timer')">4 · Uhr</button>
+  </div>
+  <div>Aktualisiert: <span id="last-update">—</span></div>
+</div>
+
+<script>
+// The main app writes fully computed data (standings, pairings, design) to localStorage.
+// This page only displays it – it never calculates results itself, so the projector
+// always shows exactly the same numbers as the organiser's screen.
+const SETS = {
+  fire: { name: 'Fire & Jade', cls: 'b-fire' },
+  sand: { name: 'Sand & Bone', cls: 'b-sand' },
+  city: { name: 'City of Ash', cls: 'b-city' },
+};
+const VIEW_KEY = 'spearhead_view';
+const MODE_KEY = 'spearhead_display_mode';
+let lastRaw = null, lastView = null;
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+// Round markers for the non-Christmas designs: one spear / warhammer per round, lit up to the current round
+const MARKER_SVG = {
+  spear:  '<svg viewBox="0 0 12 40" aria-hidden="true"><path d="M6 0 10 10 6 15 2 10Z"/><rect x="3.5" y="15" width="5" height="2" rx=".8"/><rect x="5.2" y="17" width="1.6" height="21"/><path d="M6 37 7.6 40H4.4Z"/></svg>',
+  hammer: '<svg viewBox="0 0 20 40" aria-hidden="true"><path d="M1 3h7l1-1h2l1 1h7v9h-7l-1 1H9l-1-1H1Z"/><rect x="9" y="13" width="2" height="23"/><rect x="8" y="35" width="4" height="4" rx="1"/></svg>',
+};
+function roundMarkersHTML(kind, lit, total) {
+  total = Math.max(1, Math.min(12, total || 4));
+  const svg = MARKER_SVG[kind] || MARKER_SVG.spear;
+  let h = '';
+  for (let i = 0; i < total; i++) h += `<span class="rm${i < lit ? ' on' : ''}">${svg}</span>`;
+  return `<div class="rmarkers" title="Runde ${Math.min(lit, total)} von ${total}">${h}</div>`;
+}
+function wreath(lit) {
+  return '<div class="wreath">' + [0,1,2,3].map(i => `<span class="candle${i < lit ? ' lit' : ''}"><i></i></span>`).join('') + '</div>';
+}
+
+// Largest font size (in px) at which the content still fits its box.
+function autoFit(box, minPx, maxPx) {
+  let lo = minPx, hi = maxPx;
+  for (let i = 0; i < 14; i++) {
+    const mid = (lo + hi) / 2;
+    box.style.fontSize = mid + 'px';
+    const fits = box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1;
+    if (fits) lo = mid; else hi = mid;
+  }
+  box.style.fontSize = lo + 'px';
+}
+
+function getMode() { try { return localStorage.getItem(MODE_KEY) || 'both'; } catch(e) { return 'both'; } }
+function setMode(m) {
+  try { localStorage.setItem(MODE_KEY, m); } catch(e) {}
+  applyMode();
+  if (lastView) renderDisplay(lastView);
+}
+function applyMode() {
+  const m = getMode();
+  document.body.dataset.mode = m;
+  document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('active', b.dataset.m === m));
+}
+
+function renderDisplay(V) {
+  lastView = V;
+  const deco = V.deco || { kind: 'spear', lit: 0, total: 4 };
+  document.body.dataset.theme  = V.theme || 'classic';
+  document.body.dataset.advent = deco.kind === 'candles' ? '1' : '0';
+  document.getElementById('hdr-deco').innerHTML = deco.kind === 'candles' ? wreath(deco.lit || 0) : roundMarkersHTML(deco.kind, deco.lit || 0, deco.total);
+  document.getElementById('hdr-title').textContent = (V.name || 'Spearhead').toUpperCase();
+  document.getElementById('hdr-round').textContent = V.phase === 'done' ? '· Endstand' : `· Runde ${V.round}${V.totalRounds ? ' / ' + V.totalRounds : ''}`;
+  document.getElementById('main').style.display = 'grid';
+  document.getElementById('waiting').style.display = 'none';
+  const mode = getMode();
+
+  // ── Pairings ──
+  const single = !!V.single;
+  const head = `<thead><tr>
+    <th style="width:3.2em">Tisch</th>${single ? '' : '<th>Set</th>'}
+    <th>Spieler 1</th><th style="text-align:center">Siegpunkte</th><th>Spieler 2</th></tr></thead>`;
+  const ps = V.pairings || [];
+  let withSh = false;   // spearhead line under the names – only if there is enough room (see below)
+  const nameHtml = (p, cls) => `<span class="p-name ${cls}">${esc(p.name)}</span>`
+    + (p.mp != null ? `<span class="p-meta">${p.rank ? '#' + p.rank + ' · ' : ''}${p.mp} MP</span>` : '')
+    + (p.sub ? `<span class="sub">S: ${esc(p.sub)}</span>` : '')
+    + (withSh && p.sh ? `<span class="p-sh">${esc(p.sh)}</span>` : '');
+  const pairRow = m => {
+    if (m.bye) {
+      return `<tr>
+        <td><span class="badge b-bye">Freilos</span></td>${single ? '' : '<td></td>'}
+        <td colspan="3">${nameHtml(m.p1, '')}<span class="p-meta">· Freilos: +3 MP${m.byeVP != null ? ', +' + m.byeVP + ' VP' : ''}</span></td></tr>`;
+    }
+    const set = SETS[m.set];
+    const p1win = m.res === 'p1', p2win = m.res === 'p2', draw = m.res === 'draw';
+    const cls = w => draw ? 'vp-draw-num' : (w ? 'vp-win-num' : 'vp-loss-num');
+    const score = (m.vp1 !== null && m.vp2 !== null)
+      ? `<span class="${cls(p1win)}">${m.vp1}</span> : <span class="${cls(p2win)}">${m.vp2}</span>`
+      : `<span class="vp-open">vs</span>`;
+    const c1 = p1win ? 'p-win' : (m.res && !draw ? 'p-loss' : '');
+    const c2 = p2win ? 'p-win' : (m.res && !draw ? 'p-loss' : '');
+    return `<tr>
+      <td class="tbl-num">${m.table != null ? m.table : '—'}</td>
+      ${single ? '' : `<td>${set ? `<span class="badge ${set.cls}">${set.name}</span>` : '—'}</td>`}
+      <td>${nameHtml(m.p1, c1)}${m.rematch ? '<span class="rematch" title="Wiederholungspaarung">⟳</span>' : ''}</td>
+      <td class="vp-score">${score}</td>
+      <td>${nameHtml(m.p2, c2)}</td>
+    </tr>`;
+  };
+  const pg = document.getElementById('pairings-grid');
+  const fitP = document.getElementById('fit-pairings');
+  const layoutPairs = cols => {
+    const per = Math.ceil(ps.length / cols);
+    let html = '';
+    for (let c = 0; c < cols; c++) html += `<table class="pairings-table">${head}<tbody>${ps.slice(c * per, (c + 1) * per).map(pairRow).join('')}</tbody></table>`;
+    pg.style.gridTemplateColumns = `repeat(${cols}, auto)`;
+    pg.innerHTML = ps.length ? html : '<div style="color:var(--muted);text-align:center;padding:1em">Keine Paarungen</div>';
+  };
+
+  // ── Standings: always ONE column, font size chosen so that every player fits on the screen ──
+  const medals = ['🥇','🥈','🥉'];
+  const st = V.standings || [];
+  const withPaint = !!V.paintAny;    // Best-Painted column in front of the name (only after the end)
+  const rowHtml = pl => {
+    const i = pl.rank - 1;
+    const rankCls = i===0?'rank1':i===1?'rank2':i===2?'rank3':'';
+    return `<tr class="${pl.dropped ? 'dropped' : ''}">
+      <td class="st-rank ${rankCls}">${i < 3 ? medals[i] : pl.rank + '.'}</td>
+      ${withPaint ? `<td class="st-paint">${pl.paint ? `<span class="paint" title="Best Painted ${pl.paint}. Platz">🖌️${pl.paint}</span>` : ''}</td>` : ''}
+      <td class="st-name">${esc(pl.name)}${pl.sh ? `<span class="st-sh">${esc(pl.sh)}</span>` : ''}${pl.dropped ? ' <span class="drop">(ausgesch.)</span>' : ''}</td>
+      <td class="st-mp">${pl.mp}</td>
+      <td class="st-vp">${pl.vp}</td>
+      <td class="st-bh">${pl.bh}</td>
+    </tr>`;
+  };
+  const sb = document.getElementById('standings-body');
+  const fitSt = document.getElementById('fit-standings');
+  const layout = () => {
+    sb.innerHTML = `<table class="st-table"><thead><tr><th class="l" style="text-align:center">#</th>${withPaint ? '<th style="text-align:center" title="Best Painted">🖌️</th>' : ''}<th class="l">Spieler</th><th>MP</th><th>VP</th><th>Bh.</th></tr></thead>
+      <tbody>${st.map(rowHtml).join('')}</tbody></table>`;
+  };
+  const stMax = mode === 'standings' ? 44 : 30;
+
+  // Fit text to the available space (large but never cut off)
+  if (mode !== 'standings') {
+    const pMax = mode === 'pairings' ? 46 : 34;
+    const options = (mode === 'pairings' && ps.length > 8) ? [1, 2] : [1];
+    const tryAll = () => {
+      let best = 1, bestFs = 0;
+      for (const c of options) {
+        layoutPairs(c); autoFit(fitP, 10, pMax);
+        const fs = parseFloat(fitP.style.fontSize);
+        if (fs > bestFs + 0.5) { bestFs = fs; best = c; }
+      }
+      return { best, bestFs };
+    };
+    // Overview first: the spearhead line is only shown if the names stay (almost) as large as without it
+    withSh = false;
+    const plain = tryAll();
+    let pick = plain;
+    if (ps.some(m => (m.p1 && m.p1.sh) || (m.p2 && m.p2.sh))) {
+      withSh = true;
+      const sh = tryAll();
+      if (sh.bestFs >= Math.max(16, plain.bestFs * 0.85)) pick = sh; else withSh = false;
+    }
+    layoutPairs(pick.best); autoFit(fitP, 10, pMax);
+  }
+  if (mode !== 'pairings') { layout(); autoFit(fitSt, 6, stMax); }
+
+  updateTimer();
+  const t = V.updated ? new Date(V.updated) : new Date();
+  document.getElementById('last-update').textContent =
+    t.toLocaleTimeString('de-DE', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+
+// ── Rundentimer: counts locally from the end time sent by the main app ──
+let tmPrev = null, tmPrevKey = null, alertTimer = null;
+function fmtClock(ms) {
+  const neg = ms < 0;
+  const s = neg ? Math.floor(-ms / 1000) : Math.ceil(ms / 1000);
+  const m = Math.floor(s / 60), sec = s % 60;
+  return (neg ? '+' : '') + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+}
+function showAlert(kind, icon, text, sub, secs) {
+  const a = document.getElementById('tm-alert');
+  a.className = 'on ' + kind;
+  a.querySelector('.a-icon').textContent = icon;
+  a.querySelector('.a-text').textContent = text;
+  a.querySelector('.a-sub').textContent = sub;
+  clearTimeout(alertTimer);
+  alertTimer = setTimeout(hideAlert, secs * 1000);
+}
+function hideAlert() { document.getElementById('tm-alert').className = ''; }
+function updateTimer() {
+  const V = lastView, el = document.getElementById('hdr-timer');
+  const t = V && V.phase === 'active' ? V.timer : null;
+  const big = document.getElementById('bigclock');
+  document.body.classList.toggle('has-data', !!(V && V.phase !== 'setup'));
+  if (!t) { el.className = ''; big.className = ''; tmPrev = null; hideAlertIfTimer(); renderBig(V, null); return; }
+  const state = t.endsAt != null ? 'run' : t.left != null ? 'paused' : 'idle';
+  const rem = state === 'run' ? t.endsAt - Date.now() : state === 'paused' ? t.left : t.minutes * 60000;
+  const warn = t.warn > 0 ? t.warn * 60000 : 0;
+  const cls = state === 'idle' ? 'tm-idle' : rem <= 0 ? 'tm-over' : (warn && rem <= warn ? 'tm-warn' : '') + (state === 'paused' ? ' tm-paused' : '');
+  el.className = state === 'idle' ? '' : 'on ' + cls;
+  el.querySelector('.tm-lbl').textContent = state === 'paused' ? 'Pause' : rem <= 0 ? 'Zeit!' : 'Restzeit';
+  el.querySelector('.tm-clock').textContent = fmtClock(rem);
+  big.className = cls;
+  renderBig(V, { state, rem, t });
+  // alerts only when the moment is actually crossed while this page is open (not on opening/reload)
+  const key = t.round + '|' + t.endsAt;
+  if (state === 'run' && tmPrev != null && tmPrevKey === key) {
+    if (warn && tmPrev > warn && rem <= warn && rem > 0)
+      showAlert('warn', '⏰', `Noch ${t.warn} Minuten`, `Runde ${t.round}`, 15);
+    if (tmPrev > 0 && rem <= 0)
+      showAlert('end', '🔔', 'Die Zeit ist um!', `Runde ${t.round} ist beendet`, 30);
+  }
+  tmPrev = state === 'run' ? rem : null; tmPrevKey = key;
+}
+function hideAlertIfTimer() { if (document.getElementById('tm-alert').className) hideAlert(); }
+function renderBig(V, x) {
+  const big = document.getElementById('bigclock');
+  big.querySelector('.big-title').textContent = V ? `${V.name ? V.name + ' · ' : ''}Runde ${V.round}` : '';
+  if (!x) {
+    big.querySelector('.big-clock').textContent = V && V.phase === 'done' ? 'Ende' : '--:--';
+    big.querySelector('.big-sub').textContent = V && V.phase === 'done' ? 'Das Turnier ist beendet' : '';
+    return;
+  }
+  big.querySelector('.big-clock').textContent = fmtClock(x.rem);
+  const end = x.state === 'run' ? new Date(x.t.endsAt).toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'}) : null;
+  big.querySelector('.big-sub').textContent =
+    x.state === 'idle' ? `Rundenzeit ${x.t.minutes} Minuten – startet gleich`
+    : x.state === 'paused' ? 'Pausiert'
+    : x.rem <= 0 ? 'Die Zeit ist um!' : `Ende um ${end} Uhr`;
+}
+setInterval(updateTimer, 250);
+
+function showWaiting() {
+  document.getElementById('main').style.display = 'none';
+  document.getElementById('waiting').style.display = 'flex';
+  document.getElementById('last-update').textContent = '—';
+  lastView = null; updateTimer();
+}
+
+// Two ways to receive data from the main app:
+//  1. postMessage from the main app window (works in every browser, incl. Firefox with local files)
+//  2. localStorage (Chrome/Edge with local files, or any browser when served by a web server)
+let viaMessage = false;
+function handleView(raw, V, force) {
+  if (!force && raw === lastRaw) return;      // nothing changed
+  lastRaw = raw;
+  if (!V || V.phase === 'setup' || !Array.isArray(V.standings)) { showWaiting(); return; }
+  renderDisplay(V);
+}
+function loadState(force) {
+  if (viaMessage) { if (force && lastView) renderDisplay(lastView); return; }
+  try {
+    const raw = localStorage.getItem(VIEW_KEY);
+    if (!raw) { if (force || lastRaw !== null) { lastRaw = null; showWaiting(); } return; }
+    handleView(raw, JSON.parse(raw), force);
+  } catch(e) {
+    showWaiting();
+  }
+}
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (!d || typeof d !== 'object' || d.type !== 'spearhead-view' || !d.view || typeof d.view !== 'object') return;
+  viaMessage = true;
+  handleView(JSON.stringify(d.view), d.view, false);
+});
+function mainWindow() {
+  try {
+    if (window.opener && !window.opener.closed) return window.opener;
+    if (window.parent && window.parent !== window) return window.parent;
+  } catch(e) {}
+  return null;
+}
+function hello() {
+  const w = mainWindow();
+  document.getElementById('open-hint').style.display = (!w && !lastView) ? '' : 'none';
+  if (w) try { w.postMessage({ type: 'spearhead-hello' }, '*'); } catch(e) {}
+}
+
+// Keyboard: 1/2/3 switch view, F = fullscreen
+document.addEventListener('keydown', e => {
+  if (e.key === '1') setMode('both');
+  else if (e.key === '2') setMode('pairings');
+  else if (e.key === '3') setMode('standings');
+  else if (e.key === '4') setMode('timer');
+  else if (e.key === 'Escape') hideAlert();
+  else if (e.key === 'f' || e.key === 'F') {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.();
+  }
+});
+let mouseTimer = null;
+document.addEventListener('mousemove', () => {
+  document.body.classList.add('mouse');
+  clearTimeout(mouseTimer);
+  mouseTimer = setTimeout(() => document.body.classList.remove('mouse'), 2500);
+});
+
+// Live sync: storage event fires immediately when the main app writes; polling as fallback
+window.addEventListener('storage', e => { if (e.key === VIEW_KEY) loadState(); });
+window.addEventListener('resize', () => loadState(true));
+setInterval(() => { hello(); loadState(); }, 2000);
+applyMode();
+loadState(true);
+hello();
+</script>
+</body>
+</html>
